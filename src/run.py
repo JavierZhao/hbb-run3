@@ -9,6 +9,7 @@ import pickle
 import shutil
 from pathlib import Path
 
+import awkward as ak
 import dask
 import uproot
 import yaml
@@ -17,6 +18,18 @@ from coffea.dataset_tools import apply_to_fileset, max_chunks, preprocess
 
 from hbb.run_utils import get_dataset_spec, get_fileset
 from hbb.xsecs import xsecs
+
+
+def check_read_report(report: dict):
+    """Raise if any chunk in the apply_to_fileset report failed to read (exception not None)."""
+    n_failed = 0
+    for dataset, dataset_report in report.items():
+        failed = [chunk for chunk in ak.to_list(dataset_report) if chunk.get("exception") is not None]
+        for chunk in failed:
+            print(f"Failed to read chunk of {dataset}: {chunk.get('args')} -> {chunk.get('exception')}: {chunk.get('message')}")
+        n_failed += len(failed)
+    if n_failed:
+        raise RuntimeError(f"{n_failed} chunk(s) could not be read; failing the job so it can be resubmitted")
 
 
 def run(year: str, fileset: dict, args: argparse.Namespace):
@@ -105,8 +118,12 @@ def run(year: str, fileset: dict, args: argparse.Namespace):
             "timeout": 1800,
         },
     )
-    output, _ = dask.compute(full_tg, rep)
+    output, report = dask.compute(full_tg, rep)
     # print("output ", output)
+
+    # With allow_read_errors_with_report, chunks that fail to read are skipped and only listed in the
+    # report; stop here (before any output is written) so that the job fails and can be resubmitted
+    check_read_report(report)
 
     # save the output to a pickle file
     with Path(f"{local_dir}/{args.starti}-{args.endi}.pkl").open("wb") as f:
