@@ -7,6 +7,7 @@ import uproot
 import json
 import os
 import shutil
+from coffea import util
 
 # Plotting libraries (ensure you have them installed: pip install matplotlib mplhep)
 import matplotlib.pyplot as plt
@@ -50,11 +51,13 @@ class MuonTriggerSFProcessor(processor.ProcessorABC):
     """
     A coffea processor to calculate muon trigger scale factors.
     """
-    def __init__(self, year='2022', trigger_of_interest='HLT_Mu50'):
+    def __init__(self, year='2022'):
         self.year = str(year)
-        self.trigger_of_interest = trigger_of_interest
         self._reference_triggers = {
             '2022': ["HLT_Mu50", "HLT_CascadeMu100", "HLT_HighPtTkMu100", "HLT_IsoMu24"],
+            '2022EE': ["HLT_Mu50", "HLT_CascadeMu100", "HLT_HighPtTkMu100", "HLT_IsoMu24"],
+            '2023': ["HLT_Mu50", "HLT_CascadeMu100", "HLT_HighPtTkMu100", "HLT_IsoMu24"],
+            '2023BPix': ["HLT_Mu50", "HLT_CascadeMu100", "HLT_HighPtTkMu100", "HLT_IsoMu24"],
         }
         if self.year not in self._reference_triggers:
             raise ValueError(f"Year '{self.year}' not supported. Please add reference triggers.")
@@ -134,11 +137,18 @@ class MuonTriggerSFProcessor(processor.ProcessorABC):
             output[f'eff_{name}'].fill(dataset=dataset, selection="denominator", **{name: values}, weight=weights_den)
         # Track numerator count for logging
         numerator_count = 0
-        # Conditionally fill numerator if the trigger exists and fired
-        t_interest = self.trigger_of_interest[4:] if self.trigger_of_interest.startswith('HLT_') else self.trigger_of_interest
-        if t_interest in denominator_events.HLT.fields:
-            fired_trigger_of_interest = denominator_events.HLT[t_interest]
-            numerator_events = denominator_events[fired_trigger_of_interest]
+        # Build numerator from the OR of all triggers configured for this year
+        trig_list = trigger_dict_periods.get(self.year, [])
+        or_mask_trigs = None
+        for trig in trig_list:
+            tfield = trig[4:] if trig.startswith('HLT_') else trig
+            # Only consider triggers present in the NanoAOD HLT fields
+            if tfield in denominator_events.HLT.fields:
+                mask = denominator_events.HLT[tfield]
+                or_mask_trigs = mask if or_mask_trigs is None else (or_mask_trigs | mask)
+
+        if or_mask_trigs is not None:
+            numerator_events = denominator_events[or_mask_trigs]
             if len(numerator_events) > 0:
                 var_values_num = {name: cfg['proc'](numerator_events) for name, cfg in trig_vars_data.items()}
                 weights_num = numerator_events.genWeight if is_mc else np.ones(len(numerator_events))
@@ -146,7 +156,8 @@ class MuonTriggerSFProcessor(processor.ProcessorABC):
                 for name, values in var_values_num.items():
                     output[f'eff_{name}'].fill(dataset=dataset, selection="numerator", **{name: values}, weight=weights_num)
         else:
-            print(f"Warning: Trigger '{self.trigger_of_interest}' not found in HLT paths for dataset {dataset}! Skipping numerator fill.")
+            # No configured triggers found in this file's HLT branches
+            print(f"Warning: No configured triggers for year '{self.year}' found in HLT paths for dataset {dataset}! Skipping numerator fill.")
         # Record per-file counts into the accumulator so we can print from the main process
         try:
             filename = events.metadata.get('filename', '')
@@ -158,7 +169,11 @@ class MuonTriggerSFProcessor(processor.ProcessorABC):
         key_or = f"{dataset}::{fname}::or"  
         output['selected_counts'][key_den] += int(len(denominator_events))
         output['selected_counts'][key_num] += int(numerator_count)
-        output['selected_counts'][key_or] += int(n_or)
+        # also record OR of configured triggers (in denominator_events) if available
+        if 'or_mask_trigs' in locals() and or_mask_trigs is not None:
+            output['selected_counts'][key_or] += int(ak.count_nonzero(or_mask_trigs))
+        else:
+            output['selected_counts'][key_or] += 0
         return output
 
     def postprocess(self, accumulator):
@@ -376,10 +391,10 @@ def plot_trigger_cutflow(accumulator, year: str, save_dir: str):
         plt.savefig(out_path, dpi=150, bbox_inches='tight')
         plt.close(fig)
 
-file_dict_periods = {'2022': {'ttbar': "TTto4Q", 'MuonData': "Muon_Run2022C"},
-                     '2022EE': {'ttbar': "TTto4Q", 'MuonData': "Muon_Run2022E"},
-                     '2023': {'ttbar': "TTto4Q", 'MuonData': "Muon0_Run2023C-v4"},
-                     '2023BPix': {'ttbar': "TTto4Q", 'MuonData': "Muon0_Run2023D-v1"}
+file_dict_periods = {'2022': {'ttbar': "TTtoLNu2Q", 'MuonData': "Muon_Run2022C"},
+                     '2022EE': {'ttbar': "TTtoLNu2Q", 'MuonData': "Muon_Run2022E"},
+                     '2023': {'ttbar': "TTtoLNu2Q", 'MuonData': "Muon0_Run2023C-v4"},
+                     '2023BPix': {'ttbar': "TTtoLNu2Q", 'MuonData': "Muon0_Run2023D-v1"}
                     }
 trigger_dict_periods = {
     '2022': [
@@ -409,10 +424,29 @@ trigger_dict_periods = {
 
 if __name__ == '__main__':
 
+    import argparse
+
+    # --- Parse command line arguments ---
+    parser = argparse.ArgumentParser(description="Scale Factor Analysis")
+    parser.add_argument('--year', required=False, choices=list(trigger_dict_periods.keys()), default='2022',
+                        help="Year of the dataset (e.g., 2022, 2023, etc.).")
+    args = parser.parse_args()
+
     # --- 1. Setup for Analysis ---
     print("--- Step 1: Setting up analysis environment ---")
-    YEAR = '2022'
-    TRIGGER_OF_INTEREST = 'AK8PFJet250_SoftDropMass40_PFAK8ParticleNetBB0p35'
+    YEAR = args.year
+
+    # Validate that the year has configured triggers
+    if YEAR not in trigger_dict_periods:
+        raise ValueError(f"Year '{YEAR}' not found in trigger_dict_periods. Available years: {list(trigger_dict_periods.keys())}")
+
+    trig_list = trigger_dict_periods[YEAR]
+    if len(trig_list) == 0:
+        raise ValueError(f"No triggers configured for year {YEAR}.")
+
+
+
+    print(f"Selected Year: {YEAR}")
     FIGURES_DIR = os.path.join(os.getcwd(), "figures/SF/", YEAR)
 
     # --- 2. File Loading from local JSONs and Processor Execution ---
@@ -423,14 +457,39 @@ if __name__ == '__main__':
     prod_modes_map = file_dict_periods[YEAR]
 
     fileset = {}
+    # Default behavior: read per-prod_mode JSON files under infiles/{YEAR}/{YEAR}_{prod_mode}.json
+    # New behavior: instead of relying on a single file_key, read all keys present in the JSON
+    # and load all files under all keys (deduplicated, preserving order).
     for prod_mode, file_key in prod_modes_map.items():
-        json_path = os.path.join(YEAR, f"{YEAR}_{prod_mode}.json")
-        print(f"Reading: {json_path} (key: {file_key})")
+        json_path = os.path.join(f'infiles/{YEAR}', f"{YEAR}_{prod_mode}.json")
+        print(f"Reading: {json_path}")
+        if not os.path.exists(json_path):
+            print(f"  Warning: {json_path} not found. Skipping {prod_mode}.")
+            continue
         with open(json_path, 'r') as file:
             data = json.load(file)
-        samples = data.get(file_key, [])
+
+        # Collect files from all keys in the JSON
+        samples = []
+        keys_read = []
+        for k, v in data.items():
+            if isinstance(v, list):
+                samples.extend(v)
+                keys_read.append(k)
+            else:
+                print(f"  Skipping key '{k}' (not a list of files).")
+
+        # Remove duplicates while preserving order
+        seen = set()
+        samples_unique = []
+        for s in samples:
+            if s not in seen:
+                samples_unique.append(s)
+                seen.add(s)
+
         dataset_key = f"{prod_mode}_{YEAR}"
-        fileset[dataset_key] = samples[:5]
+        fileset[dataset_key] = samples_unique[:5]
+        print(f"  Found keys: {keys_read} -> {len(samples_unique)} files loaded for dataset '{dataset_key}'")
 
     print("Constructed fileset:")
     print(json.dumps(fileset, indent=2))
@@ -493,15 +552,20 @@ if __name__ == '__main__':
     output = iterative_run(
         fileset,
         treename="Events",
-        processor_instance=MuonTriggerSFProcessor(year=YEAR, trigger_of_interest=TRIGGER_OF_INTEREST),
+        processor_instance=MuonTriggerSFProcessor(year=YEAR),
     )
+    # save output accumulator for later use
+    output_path = os.path.join(os.getcwd(), f"output/muon_trig_sf_{YEAR}_OR.coffea")
+    os.makedirs(os.path.dirname(output_path), exist_ok=True)
+    print(f"Saving processor output to: {output_path}")
+    util.save(output, output_path)
     print("Processing complete.")
 
     # --- 3. Plotting Results ---
     plot_trigger_sfs(
         accumulator=output,
         year=YEAR,
-        trigger_name=TRIGGER_OF_INTEREST,
+        trigger_name='OR_of_triggers',
         data_dataset=f'MuonData_{YEAR}',
         mc_dataset=f'ttbar_{YEAR}',
         save_dir=FIGURES_DIR

@@ -1,0 +1,1087 @@
+{
+ "2022": {
+  "120to170": {
+   "tasks": {
+    "260728_143421": 43
+   },
+   "nfiles": 43,
+   "kept": 43,
+   "dropped_dup": 0,
+   "partial_overlap": [],
+   "failed": [],
+   "zero_event_files": 0
+  },
+  "170to300": {
+   "tasks": {
+    "260921_134409": 118
+   },
+   "nfiles": 118,
+   "kept": 118,
+   "dropped_dup": 0,
+   "partial_overlap": [],
+   "failed": [],
+   "zero_event_files": 0
+  },
+  "300to470": {
+   "tasks": {
+    "260921_134446": 227
+   },
+   "nfiles": 227,
+   "kept": 227,
+   "dropped_dup": 0,
+   "partial_overlap": [],
+   "failed": [],
+   "zero_event_files": 0
+  },
+  "470to600": {
+   "tasks": {
+    "260921_134524": 104
+   },
+   "nfiles": 104,
+   "kept": 104,
+   "dropped_dup": 0,
+   "partial_overlap": [],
+   "failed": [],
+   "zero_event_files": 0
+  },
+  "600to800": {
+   "tasks": {
+    "260921_134559": 106
+   },
+   "nfiles": 106,
+   "kept": 106,
+   "dropped_dup": 0,
+   "partial_overlap": [],
+   "failed": [],
+   "zero_event_files": 0
+  },
+  "800to1000": {
+   "tasks": {
+    "260921_134635": 213
+   },
+   "nfiles": 213,
+   "kept": 213,
+   "dropped_dup": 0,
+   "partial_overlap": [],
+   "failed": [],
+   "zero_event_files": 0
+  },
+  "1000": {
+   "tasks": {
+    "260728_143837": 88,
+    "260803_164828": 71
+   },
+   "nfiles": 159,
+   "kept": 129,
+   "dropped_dup": 30,
+   "partial_overlap": [
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2022/QCD_PT-1000_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer22MiniAODv4-130X_mcRun3_2022_realistic_v5-v2_DAZSLE_PFNano/260803_164828/0000/MC_preEE2022_1-1.root",
+     65,
+     93
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2022/QCD_PT-1000_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer22MiniAODv4-130X_mcRun3_2022_realistic_v5-v2_DAZSLE_PFNano/260803_164828/0000/MC_preEE2022_1-2.root",
+     52,
+     93
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2022/QCD_PT-1000_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer22MiniAODv4-130X_mcRun3_2022_realistic_v5-v2_DAZSLE_PFNano/260803_164828/0000/MC_preEE2022_1-3.root",
+     27,
+     93
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2022/QCD_PT-1000_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer22MiniAODv4-130X_mcRun3_2022_realistic_v5-v2_DAZSLE_PFNano/260803_164828/0000/MC_preEE2022_1-4.root",
+     87,
+     93
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2022/QCD_PT-1000_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer22MiniAODv4-130X_mcRun3_2022_realistic_v5-v2_DAZSLE_PFNano/260803_164828/0000/MC_preEE2022_1.root",
+     323,
+     329
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2022/QCD_PT-1000_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer22MiniAODv4-130X_mcRun3_2022_realistic_v5-v2_DAZSLE_PFNano/260803_164828/0000/MC_preEE2022_10.root",
+     128,
+     300
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2022/QCD_PT-1000_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer22MiniAODv4-130X_mcRun3_2022_realistic_v5-v2_DAZSLE_PFNano/260803_164828/0000/MC_preEE2022_12.root",
+     170,
+     290
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2022/QCD_PT-1000_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer22MiniAODv4-130X_mcRun3_2022_realistic_v5-v2_DAZSLE_PFNano/260803_164828/0000/MC_preEE2022_14.root",
+     235,
+     328
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2022/QCD_PT-1000_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer22MiniAODv4-130X_mcRun3_2022_realistic_v5-v2_DAZSLE_PFNano/260803_164828/0000/MC_preEE2022_15.root",
+     54,
+     282
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2022/QCD_PT-1000_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer22MiniAODv4-130X_mcRun3_2022_realistic_v5-v2_DAZSLE_PFNano/260803_164828/0000/MC_preEE2022_16.root",
+     222,
+     329
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2022/QCD_PT-1000_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer22MiniAODv4-130X_mcRun3_2022_realistic_v5-v2_DAZSLE_PFNano/260803_164828/0000/MC_preEE2022_19.root",
+     196,
+     329
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2022/QCD_PT-1000_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer22MiniAODv4-130X_mcRun3_2022_realistic_v5-v2_DAZSLE_PFNano/260803_164828/0000/MC_preEE2022_2.root",
+     77,
+     328
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2022/QCD_PT-1000_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer22MiniAODv4-130X_mcRun3_2022_realistic_v5-v2_DAZSLE_PFNano/260803_164828/0000/MC_preEE2022_20.root",
+     62,
+     329
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2022/QCD_PT-1000_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer22MiniAODv4-130X_mcRun3_2022_realistic_v5-v2_DAZSLE_PFNano/260803_164828/0000/MC_preEE2022_22.root",
+     152,
+     328
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2022/QCD_PT-1000_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer22MiniAODv4-130X_mcRun3_2022_realistic_v5-v2_DAZSLE_PFNano/260803_164828/0000/MC_preEE2022_23.root",
+     299,
+     329
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2022/QCD_PT-1000_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer22MiniAODv4-130X_mcRun3_2022_realistic_v5-v2_DAZSLE_PFNano/260803_164828/0000/MC_preEE2022_24.root",
+     102,
+     329
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2022/QCD_PT-1000_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer22MiniAODv4-130X_mcRun3_2022_realistic_v5-v2_DAZSLE_PFNano/260803_164828/0000/MC_preEE2022_25.root",
+     27,
+     328
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2022/QCD_PT-1000_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer22MiniAODv4-130X_mcRun3_2022_realistic_v5-v2_DAZSLE_PFNano/260803_164828/0000/MC_preEE2022_31.root",
+     72,
+     314
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2022/QCD_PT-1000_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer22MiniAODv4-130X_mcRun3_2022_realistic_v5-v2_DAZSLE_PFNano/260803_164828/0000/MC_preEE2022_32.root",
+     42,
+     328
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2022/QCD_PT-1000_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer22MiniAODv4-130X_mcRun3_2022_realistic_v5-v2_DAZSLE_PFNano/260803_164828/0000/MC_preEE2022_33.root",
+     218,
+     329
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2022/QCD_PT-1000_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer22MiniAODv4-130X_mcRun3_2022_realistic_v5-v2_DAZSLE_PFNano/260803_164828/0000/MC_preEE2022_34.root",
+     193,
+     309
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2022/QCD_PT-1000_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer22MiniAODv4-130X_mcRun3_2022_realistic_v5-v2_DAZSLE_PFNano/260803_164828/0000/MC_preEE2022_35.root",
+     20,
+     324
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2022/QCD_PT-1000_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer22MiniAODv4-130X_mcRun3_2022_realistic_v5-v2_DAZSLE_PFNano/260803_164828/0000/MC_preEE2022_36.root",
+     232,
+     308
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2022/QCD_PT-1000_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer22MiniAODv4-130X_mcRun3_2022_realistic_v5-v2_DAZSLE_PFNano/260803_164828/0000/MC_preEE2022_37.root",
+     200,
+     329
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2022/QCD_PT-1000_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer22MiniAODv4-130X_mcRun3_2022_realistic_v5-v2_DAZSLE_PFNano/260803_164828/0000/MC_preEE2022_4.root",
+     71,
+     329
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2022/QCD_PT-1000_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer22MiniAODv4-130X_mcRun3_2022_realistic_v5-v2_DAZSLE_PFNano/260803_164828/0000/MC_preEE2022_44.root",
+     200,
+     330
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2022/QCD_PT-1000_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer22MiniAODv4-130X_mcRun3_2022_realistic_v5-v2_DAZSLE_PFNano/260803_164828/0000/MC_preEE2022_47.root",
+     165,
+     293
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2022/QCD_PT-1000_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer22MiniAODv4-130X_mcRun3_2022_realistic_v5-v2_DAZSLE_PFNano/260803_164828/0000/MC_preEE2022_5.root",
+     102,
+     328
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2022/QCD_PT-1000_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer22MiniAODv4-130X_mcRun3_2022_realistic_v5-v2_DAZSLE_PFNano/260803_164828/0000/MC_preEE2022_6.root",
+     41,
+     327
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2022/QCD_PT-1000_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer22MiniAODv4-130X_mcRun3_2022_realistic_v5-v2_DAZSLE_PFNano/260803_164828/0000/MC_preEE2022_7.root",
+     133,
+     328
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2022/QCD_PT-1000_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer22MiniAODv4-130X_mcRun3_2022_realistic_v5-v2_DAZSLE_PFNano/260803_164828/0000/MC_preEE2022_8.root",
+     277,
+     329
+    ]
+   ],
+   "failed": [],
+   "zero_event_files": 0
+  }
+ },
+ "2022EE": {
+  "120to170": {
+   "tasks": {
+    "260728_144339": 358,
+    "260803_170434": 154
+   },
+   "nfiles": 512,
+   "kept": 358,
+   "dropped_dup": 154,
+   "partial_overlap": [],
+   "failed": [],
+   "zero_event_files": 0
+  },
+  "170to300": {
+   "tasks": {
+    "260728_144421": 497,
+    "260803_170527": 370
+   },
+   "nfiles": 867,
+   "kept": 497,
+   "dropped_dup": 370,
+   "partial_overlap": [],
+   "failed": [],
+   "zero_event_files": 0
+  },
+  "300to470": {
+   "tasks": {
+    "260921_134847": 370
+   },
+   "nfiles": 370,
+   "kept": 370,
+   "dropped_dup": 0,
+   "partial_overlap": [],
+   "failed": [],
+   "zero_event_files": 0
+  },
+  "470to600": {
+   "tasks": {
+    "260921_134925": 668
+   },
+   "nfiles": 668,
+   "kept": 668,
+   "dropped_dup": 0,
+   "partial_overlap": [],
+   "failed": [],
+   "zero_event_files": 0
+  },
+  "600to800": {
+   "tasks": {
+    "260921_135000": 292
+   },
+   "nfiles": 292,
+   "kept": 292,
+   "dropped_dup": 0,
+   "partial_overlap": [],
+   "failed": [],
+   "zero_event_files": 0
+  },
+  "800to1000": {
+   "tasks": {
+    "260728_144658": 1127,
+    "260803_170756": 700
+   },
+   "nfiles": 1827,
+   "kept": 1110,
+   "dropped_dup": 717,
+   "partial_overlap": [],
+   "failed": [],
+   "zero_event_files": 0
+  },
+  "1000": {
+   "tasks": {
+    "260921_135036": 303
+   },
+   "nfiles": 303,
+   "kept": 303,
+   "dropped_dup": 0,
+   "partial_overlap": [],
+   "failed": [],
+   "zero_event_files": 0
+  }
+ },
+ "2023": {
+  "120to170": {
+   "tasks": {
+    "260728_145231": 284,
+    "260803_171749": 131
+   },
+   "nfiles": 415,
+   "kept": 286,
+   "dropped_dup": 129,
+   "partial_overlap": [
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2023/QCD_PT-120to170_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer23MiniAODv4-130X_mcRun3_2023_realistic_v14-v2_DAZSLE_PFNano/260803_171749/0000/MC_preBPix2023_4.root",
+     252,
+     349
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2023/QCD_PT-120to170_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer23MiniAODv4-130X_mcRun3_2023_realistic_v14-v2_DAZSLE_PFNano/260803_171749/0000/MC_preBPix2023_6.root",
+     307,
+     351
+    ]
+   ],
+   "failed": [],
+   "zero_event_files": 0
+  },
+  "170to300": {
+   "tasks": {
+    "260728_145306": 789,
+    "260803_171826": 308
+   },
+   "nfiles": 1097,
+   "kept": 797,
+   "dropped_dup": 300,
+   "partial_overlap": [
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2023/QCD_PT-170to300_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer23MiniAODv4-130X_mcRun3_2023_realistic_v14-v2_DAZSLE_PFNano/260803_171826/0000/MC_preBPix2023_101.root",
+     158,
+     233
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2023/QCD_PT-170to300_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer23MiniAODv4-130X_mcRun3_2023_realistic_v14-v2_DAZSLE_PFNano/260803_171826/0000/MC_preBPix2023_128.root",
+     157,
+     232
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2023/QCD_PT-170to300_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer23MiniAODv4-130X_mcRun3_2023_realistic_v14-v2_DAZSLE_PFNano/260803_171826/0000/MC_preBPix2023_150.root",
+     158,
+     233
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2023/QCD_PT-170to300_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer23MiniAODv4-130X_mcRun3_2023_realistic_v14-v2_DAZSLE_PFNano/260803_171826/0000/MC_preBPix2023_192.root",
+     229,
+     232
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2023/QCD_PT-170to300_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer23MiniAODv4-130X_mcRun3_2023_realistic_v14-v2_DAZSLE_PFNano/260803_171826/0000/MC_preBPix2023_193.root",
+     160,
+     232
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2023/QCD_PT-170to300_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer23MiniAODv4-130X_mcRun3_2023_realistic_v14-v2_DAZSLE_PFNano/260803_171826/0000/MC_preBPix2023_198.root",
+     158,
+     233
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2023/QCD_PT-170to300_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer23MiniAODv4-130X_mcRun3_2023_realistic_v14-v2_DAZSLE_PFNano/260803_171826/0000/MC_preBPix2023_93.root",
+     165,
+     233
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2023/QCD_PT-170to300_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer23MiniAODv4-130X_mcRun3_2023_realistic_v14-v2_DAZSLE_PFNano/260803_171826/0000/MC_preBPix2023_94.root",
+     225,
+     232
+    ]
+   ],
+   "failed": [],
+   "zero_event_files": 0
+  },
+  "300to470": {
+   "tasks": {
+    "260921_135130": 260
+   },
+   "nfiles": 260,
+   "kept": 260,
+   "dropped_dup": 0,
+   "partial_overlap": [],
+   "failed": [],
+   "zero_event_files": 0
+  },
+  "470to600": {
+   "tasks": {
+    "260728_145418": 773,
+    "260803_171939": 239
+   },
+   "nfiles": 1012,
+   "kept": 793,
+   "dropped_dup": 219,
+   "partial_overlap": [
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2023/QCD_PT-470to600_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer23MiniAODv4-130X_mcRun3_2023_realistic_v14-v2_DAZSLE_PFNano/260803_171939/0000/MC_preBPix2023_10.root",
+     152,
+     202
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2023/QCD_PT-470to600_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer23MiniAODv4-130X_mcRun3_2023_realistic_v14-v2_DAZSLE_PFNano/260803_171939/0000/MC_preBPix2023_11.root",
+     88,
+     201
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2023/QCD_PT-470to600_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer23MiniAODv4-130X_mcRun3_2023_realistic_v14-v2_DAZSLE_PFNano/260803_171939/0000/MC_preBPix2023_20.root",
+     98,
+     202
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2023/QCD_PT-470to600_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer23MiniAODv4-130X_mcRun3_2023_realistic_v14-v2_DAZSLE_PFNano/260803_171939/0000/MC_preBPix2023_22.root",
+     63,
+     202
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2023/QCD_PT-470to600_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer23MiniAODv4-130X_mcRun3_2023_realistic_v14-v2_DAZSLE_PFNano/260803_171939/0000/MC_preBPix2023_23.root",
+     117,
+     201
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2023/QCD_PT-470to600_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer23MiniAODv4-130X_mcRun3_2023_realistic_v14-v2_DAZSLE_PFNano/260803_171939/0000/MC_preBPix2023_24.root",
+     111,
+     202
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2023/QCD_PT-470to600_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer23MiniAODv4-130X_mcRun3_2023_realistic_v14-v2_DAZSLE_PFNano/260803_171939/0000/MC_preBPix2023_26.root",
+     139,
+     201
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2023/QCD_PT-470to600_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer23MiniAODv4-130X_mcRun3_2023_realistic_v14-v2_DAZSLE_PFNano/260803_171939/0000/MC_preBPix2023_27.root",
+     8,
+     202
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2023/QCD_PT-470to600_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer23MiniAODv4-130X_mcRun3_2023_realistic_v14-v2_DAZSLE_PFNano/260803_171939/0000/MC_preBPix2023_28.root",
+     145,
+     202
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2023/QCD_PT-470to600_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer23MiniAODv4-130X_mcRun3_2023_realistic_v14-v2_DAZSLE_PFNano/260803_171939/0000/MC_preBPix2023_3.root",
+     89,
+     201
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2023/QCD_PT-470to600_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer23MiniAODv4-130X_mcRun3_2023_realistic_v14-v2_DAZSLE_PFNano/260803_171939/0000/MC_preBPix2023_30.root",
+     138,
+     201
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2023/QCD_PT-470to600_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer23MiniAODv4-130X_mcRun3_2023_realistic_v14-v2_DAZSLE_PFNano/260803_171939/0000/MC_preBPix2023_31.root",
+     76,
+     202
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2023/QCD_PT-470to600_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer23MiniAODv4-130X_mcRun3_2023_realistic_v14-v2_DAZSLE_PFNano/260803_171939/0000/MC_preBPix2023_32.root",
+     139,
+     201
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2023/QCD_PT-470to600_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer23MiniAODv4-130X_mcRun3_2023_realistic_v14-v2_DAZSLE_PFNano/260803_171939/0000/MC_preBPix2023_4.root",
+     150,
+     201
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2023/QCD_PT-470to600_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer23MiniAODv4-130X_mcRun3_2023_realistic_v14-v2_DAZSLE_PFNano/260803_171939/0000/MC_preBPix2023_5.root",
+     38,
+     201
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2023/QCD_PT-470to600_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer23MiniAODv4-130X_mcRun3_2023_realistic_v14-v2_DAZSLE_PFNano/260803_171939/0000/MC_preBPix2023_6.root",
+     139,
+     201
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2023/QCD_PT-470to600_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer23MiniAODv4-130X_mcRun3_2023_realistic_v14-v2_DAZSLE_PFNano/260803_171939/0000/MC_preBPix2023_7.root",
+     100,
+     201
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2023/QCD_PT-470to600_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer23MiniAODv4-130X_mcRun3_2023_realistic_v14-v2_DAZSLE_PFNano/260803_171939/0000/MC_preBPix2023_8.root",
+     64,
+     203
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2023/QCD_PT-470to600_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer23MiniAODv4-130X_mcRun3_2023_realistic_v14-v2_DAZSLE_PFNano/260803_171939/0000/MC_preBPix2023_9.root",
+     175,
+     200
+    ]
+   ],
+   "failed": [],
+   "zero_event_files": 0
+  },
+  "600to800": {
+   "tasks": {
+    "260921_135206": 233
+   },
+   "nfiles": 233,
+   "kept": 233,
+   "dropped_dup": 0,
+   "partial_overlap": [],
+   "failed": [],
+   "zero_event_files": 0
+  },
+  "800to1000": {
+   "tasks": {
+    "260728_145528": 74,
+    "260803_172054": 684
+   },
+   "nfiles": 758,
+   "kept": 749,
+   "dropped_dup": 9,
+   "partial_overlap": [
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2023/QCD_PT-800to1000_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer23MiniAODv4-130X_mcRun3_2023_realistic_v14-v2_DAZSLE_PFNano/260803_172054/0000/MC_preBPix2023_143.root",
+     33,
+     140
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2023/QCD_PT-800to1000_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer23MiniAODv4-130X_mcRun3_2023_realistic_v14-v2_DAZSLE_PFNano/260803_172054/0000/MC_preBPix2023_146.root",
+     103,
+     140
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2023/QCD_PT-800to1000_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer23MiniAODv4-130X_mcRun3_2023_realistic_v14-v2_DAZSLE_PFNano/260803_172054/0000/MC_preBPix2023_149.root",
+     41,
+     142
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2023/QCD_PT-800to1000_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer23MiniAODv4-130X_mcRun3_2023_realistic_v14-v2_DAZSLE_PFNano/260803_172054/0000/MC_preBPix2023_152.root",
+     41,
+     141
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2023/QCD_PT-800to1000_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer23MiniAODv4-130X_mcRun3_2023_realistic_v14-v2_DAZSLE_PFNano/260803_172054/0000/MC_preBPix2023_154.root",
+     80,
+     141
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2023/QCD_PT-800to1000_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer23MiniAODv4-130X_mcRun3_2023_realistic_v14-v2_DAZSLE_PFNano/260803_172054/0000/MC_preBPix2023_155.root",
+     66,
+     140
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2023/QCD_PT-800to1000_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer23MiniAODv4-130X_mcRun3_2023_realistic_v14-v2_DAZSLE_PFNano/260803_172054/0000/MC_preBPix2023_157.root",
+     85,
+     140
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2023/QCD_PT-800to1000_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer23MiniAODv4-130X_mcRun3_2023_realistic_v14-v2_DAZSLE_PFNano/260803_172054/0000/MC_preBPix2023_158.root",
+     94,
+     140
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2023/QCD_PT-800to1000_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer23MiniAODv4-130X_mcRun3_2023_realistic_v14-v2_DAZSLE_PFNano/260803_172054/0000/MC_preBPix2023_159.root",
+     19,
+     140
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2023/QCD_PT-800to1000_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer23MiniAODv4-130X_mcRun3_2023_realistic_v14-v2_DAZSLE_PFNano/260803_172054/0000/MC_preBPix2023_160.root",
+     17,
+     141
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2023/QCD_PT-800to1000_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer23MiniAODv4-130X_mcRun3_2023_realistic_v14-v2_DAZSLE_PFNano/260803_172054/0000/MC_preBPix2023_161.root",
+     19,
+     140
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2023/QCD_PT-800to1000_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer23MiniAODv4-130X_mcRun3_2023_realistic_v14-v2_DAZSLE_PFNano/260803_172054/0000/MC_preBPix2023_162.root",
+     55,
+     140
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2023/QCD_PT-800to1000_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer23MiniAODv4-130X_mcRun3_2023_realistic_v14-v2_DAZSLE_PFNano/260803_172054/0000/MC_preBPix2023_163.root",
+     95,
+     140
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2023/QCD_PT-800to1000_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer23MiniAODv4-130X_mcRun3_2023_realistic_v14-v2_DAZSLE_PFNano/260803_172054/0000/MC_preBPix2023_164.root",
+     16,
+     141
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2023/QCD_PT-800to1000_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer23MiniAODv4-130X_mcRun3_2023_realistic_v14-v2_DAZSLE_PFNano/260803_172054/0000/MC_preBPix2023_174.root",
+     74,
+     141
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2023/QCD_PT-800to1000_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer23MiniAODv4-130X_mcRun3_2023_realistic_v14-v2_DAZSLE_PFNano/260803_172054/0000/MC_preBPix2023_177.root",
+     87,
+     141
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2023/QCD_PT-800to1000_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer23MiniAODv4-130X_mcRun3_2023_realistic_v14-v2_DAZSLE_PFNano/260803_172054/0000/MC_preBPix2023_184.root",
+     56,
+     140
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2023/QCD_PT-800to1000_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer23MiniAODv4-130X_mcRun3_2023_realistic_v14-v2_DAZSLE_PFNano/260803_172054/0000/MC_preBPix2023_190.root",
+     51,
+     140
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2023/QCD_PT-800to1000_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer23MiniAODv4-130X_mcRun3_2023_realistic_v14-v2_DAZSLE_PFNano/260803_172054/0000/MC_preBPix2023_191.root",
+     4,
+     140
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2023/QCD_PT-800to1000_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer23MiniAODv4-130X_mcRun3_2023_realistic_v14-v2_DAZSLE_PFNano/260803_172054/0000/MC_preBPix2023_192.root",
+     55,
+     140
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2023/QCD_PT-800to1000_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer23MiniAODv4-130X_mcRun3_2023_realistic_v14-v2_DAZSLE_PFNano/260803_172054/0000/MC_preBPix2023_193.root",
+     29,
+     139
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2023/QCD_PT-800to1000_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer23MiniAODv4-130X_mcRun3_2023_realistic_v14-v2_DAZSLE_PFNano/260803_172054/0000/MC_preBPix2023_194.root",
+     82,
+     140
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2023/QCD_PT-800to1000_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer23MiniAODv4-130X_mcRun3_2023_realistic_v14-v2_DAZSLE_PFNano/260803_172054/0000/MC_preBPix2023_195.root",
+     87,
+     140
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2023/QCD_PT-800to1000_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer23MiniAODv4-130X_mcRun3_2023_realistic_v14-v2_DAZSLE_PFNano/260803_172054/0000/MC_preBPix2023_196.root",
+     23,
+     140
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2023/QCD_PT-800to1000_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer23MiniAODv4-130X_mcRun3_2023_realistic_v14-v2_DAZSLE_PFNano/260803_172054/0000/MC_preBPix2023_198.root",
+     46,
+     141
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2023/QCD_PT-800to1000_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer23MiniAODv4-130X_mcRun3_2023_realistic_v14-v2_DAZSLE_PFNano/260803_172054/0000/MC_preBPix2023_200.root",
+     9,
+     141
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2023/QCD_PT-800to1000_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer23MiniAODv4-130X_mcRun3_2023_realistic_v14-v2_DAZSLE_PFNano/260803_172054/0000/MC_preBPix2023_203.root",
+     55,
+     141
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2023/QCD_PT-800to1000_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer23MiniAODv4-130X_mcRun3_2023_realistic_v14-v2_DAZSLE_PFNano/260803_172054/0000/MC_preBPix2023_217.root",
+     24,
+     141
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2023/QCD_PT-800to1000_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer23MiniAODv4-130X_mcRun3_2023_realistic_v14-v2_DAZSLE_PFNano/260803_172054/0000/MC_preBPix2023_218.root",
+     30,
+     141
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2023/QCD_PT-800to1000_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer23MiniAODv4-130X_mcRun3_2023_realistic_v14-v2_DAZSLE_PFNano/260803_172054/0000/MC_preBPix2023_248.root",
+     2,
+     140
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2023/QCD_PT-800to1000_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer23MiniAODv4-130X_mcRun3_2023_realistic_v14-v2_DAZSLE_PFNano/260803_172054/0000/MC_preBPix2023_249.root",
+     55,
+     140
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2023/QCD_PT-800to1000_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer23MiniAODv4-130X_mcRun3_2023_realistic_v14-v2_DAZSLE_PFNano/260803_172054/0000/MC_preBPix2023_250.root",
+     55,
+     141
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2023/QCD_PT-800to1000_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer23MiniAODv4-130X_mcRun3_2023_realistic_v14-v2_DAZSLE_PFNano/260803_172054/0000/MC_preBPix2023_256.root",
+     55,
+     140
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2023/QCD_PT-800to1000_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer23MiniAODv4-130X_mcRun3_2023_realistic_v14-v2_DAZSLE_PFNano/260803_172054/0000/MC_preBPix2023_260.root",
+     77,
+     140
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2023/QCD_PT-800to1000_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer23MiniAODv4-130X_mcRun3_2023_realistic_v14-v2_DAZSLE_PFNano/260803_172054/0000/MC_preBPix2023_262.root",
+     58,
+     140
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2023/QCD_PT-800to1000_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer23MiniAODv4-130X_mcRun3_2023_realistic_v14-v2_DAZSLE_PFNano/260803_172054/0000/MC_preBPix2023_265.root",
+     48,
+     140
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2023/QCD_PT-800to1000_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer23MiniAODv4-130X_mcRun3_2023_realistic_v14-v2_DAZSLE_PFNano/260803_172054/0000/MC_preBPix2023_273.root",
+     35,
+     140
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2023/QCD_PT-800to1000_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer23MiniAODv4-130X_mcRun3_2023_realistic_v14-v2_DAZSLE_PFNano/260803_172054/0000/MC_preBPix2023_274.root",
+     30,
+     140
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2023/QCD_PT-800to1000_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer23MiniAODv4-130X_mcRun3_2023_realistic_v14-v2_DAZSLE_PFNano/260803_172054/0000/MC_preBPix2023_275.root",
+     52,
+     140
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2023/QCD_PT-800to1000_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer23MiniAODv4-130X_mcRun3_2023_realistic_v14-v2_DAZSLE_PFNano/260803_172054/0000/MC_preBPix2023_278.root",
+     111,
+     140
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2023/QCD_PT-800to1000_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer23MiniAODv4-130X_mcRun3_2023_realistic_v14-v2_DAZSLE_PFNano/260803_172054/0000/MC_preBPix2023_284.root",
+     55,
+     140
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2023/QCD_PT-800to1000_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer23MiniAODv4-130X_mcRun3_2023_realistic_v14-v2_DAZSLE_PFNano/260803_172054/0000/MC_preBPix2023_30.root",
+     98,
+     140
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2023/QCD_PT-800to1000_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer23MiniAODv4-130X_mcRun3_2023_realistic_v14-v2_DAZSLE_PFNano/260803_172054/0000/MC_preBPix2023_303.root",
+     56,
+     141
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2023/QCD_PT-800to1000_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer23MiniAODv4-130X_mcRun3_2023_realistic_v14-v2_DAZSLE_PFNano/260803_172054/0000/MC_preBPix2023_309.root",
+     7,
+     140
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2023/QCD_PT-800to1000_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer23MiniAODv4-130X_mcRun3_2023_realistic_v14-v2_DAZSLE_PFNano/260803_172054/0000/MC_preBPix2023_31.root",
+     111,
+     141
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2023/QCD_PT-800to1000_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer23MiniAODv4-130X_mcRun3_2023_realistic_v14-v2_DAZSLE_PFNano/260803_172054/0000/MC_preBPix2023_310.root",
+     48,
+     139
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2023/QCD_PT-800to1000_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer23MiniAODv4-130X_mcRun3_2023_realistic_v14-v2_DAZSLE_PFNano/260803_172054/0000/MC_preBPix2023_314.root",
+     56,
+     141
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2023/QCD_PT-800to1000_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer23MiniAODv4-130X_mcRun3_2023_realistic_v14-v2_DAZSLE_PFNano/260803_172054/0000/MC_preBPix2023_321.root",
+     55,
+     140
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2023/QCD_PT-800to1000_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer23MiniAODv4-130X_mcRun3_2023_realistic_v14-v2_DAZSLE_PFNano/260803_172054/0000/MC_preBPix2023_322.root",
+     6,
+     140
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2023/QCD_PT-800to1000_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer23MiniAODv4-130X_mcRun3_2023_realistic_v14-v2_DAZSLE_PFNano/260803_172054/0000/MC_preBPix2023_347.root",
+     32,
+     141
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2023/QCD_PT-800to1000_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer23MiniAODv4-130X_mcRun3_2023_realistic_v14-v2_DAZSLE_PFNano/260803_172054/0000/MC_preBPix2023_348.root",
+     17,
+     140
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2023/QCD_PT-800to1000_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer23MiniAODv4-130X_mcRun3_2023_realistic_v14-v2_DAZSLE_PFNano/260803_172054/0000/MC_preBPix2023_351.root",
+     56,
+     140
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2023/QCD_PT-800to1000_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer23MiniAODv4-130X_mcRun3_2023_realistic_v14-v2_DAZSLE_PFNano/260803_172054/0000/MC_preBPix2023_368.root",
+     22,
+     140
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2023/QCD_PT-800to1000_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer23MiniAODv4-130X_mcRun3_2023_realistic_v14-v2_DAZSLE_PFNano/260803_172054/0000/MC_preBPix2023_369.root",
+     33,
+     141
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2023/QCD_PT-800to1000_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer23MiniAODv4-130X_mcRun3_2023_realistic_v14-v2_DAZSLE_PFNano/260803_172054/0000/MC_preBPix2023_405.root",
+     88,
+     141
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2023/QCD_PT-800to1000_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer23MiniAODv4-130X_mcRun3_2023_realistic_v14-v2_DAZSLE_PFNano/260803_172054/0000/MC_preBPix2023_50.root",
+     45,
+     141
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2023/QCD_PT-800to1000_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer23MiniAODv4-130X_mcRun3_2023_realistic_v14-v2_DAZSLE_PFNano/260803_172054/0000/MC_preBPix2023_507.root",
+     23,
+     141
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2023/QCD_PT-800to1000_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer23MiniAODv4-130X_mcRun3_2023_realistic_v14-v2_DAZSLE_PFNano/260803_172054/0000/MC_preBPix2023_510.root",
+     102,
+     141
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2023/QCD_PT-800to1000_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer23MiniAODv4-130X_mcRun3_2023_realistic_v14-v2_DAZSLE_PFNano/260803_172054/0000/MC_preBPix2023_511.root",
+     65,
+     141
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2023/QCD_PT-800to1000_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer23MiniAODv4-130X_mcRun3_2023_realistic_v14-v2_DAZSLE_PFNano/260803_172054/0000/MC_preBPix2023_516.root",
+     39,
+     141
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2023/QCD_PT-800to1000_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer23MiniAODv4-130X_mcRun3_2023_realistic_v14-v2_DAZSLE_PFNano/260803_172054/0000/MC_preBPix2023_517.root",
+     66,
+     140
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2023/QCD_PT-800to1000_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer23MiniAODv4-130X_mcRun3_2023_realistic_v14-v2_DAZSLE_PFNano/260803_172054/0000/MC_preBPix2023_524.root",
+     5,
+     140
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2023/QCD_PT-800to1000_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer23MiniAODv4-130X_mcRun3_2023_realistic_v14-v2_DAZSLE_PFNano/260803_172054/0000/MC_preBPix2023_570.root",
+     55,
+     141
+    ]
+   ],
+   "failed": [],
+   "zero_event_files": 0
+  },
+  "1000": {
+   "tasks": {
+    "260728_145622": 361,
+    "260803_172130": 246
+   },
+   "nfiles": 607,
+   "kept": 361,
+   "dropped_dup": 246,
+   "partial_overlap": [],
+   "failed": [],
+   "zero_event_files": 0
+  }
+ },
+ "2023BPix": {
+  "120to170": {
+   "tasks": {
+    "260728_150039": 50
+   },
+   "nfiles": 50,
+   "kept": 50,
+   "dropped_dup": 0,
+   "partial_overlap": [],
+   "failed": [],
+   "zero_event_files": 0
+  },
+  "170to300": {
+   "tasks": {
+    "260728_150115": 252,
+    "260803_174008": 211
+   },
+   "nfiles": 463,
+   "kept": 251,
+   "dropped_dup": 212,
+   "partial_overlap": [],
+   "failed": [],
+   "zero_event_files": 0
+  },
+  "300to470": {
+   "tasks": {
+    "260728_150150": 116,
+    "260803_174043": 114
+   },
+   "nfiles": 230,
+   "kept": 143,
+   "dropped_dup": 87,
+   "partial_overlap": [
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2023BPix/QCD_PT-300to470_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer23BPixMiniAODv4-130X_mcRun3_2023_realistic_postBPix_v2-v2_DAZSLE_PFNano/260803_174043/0000/MC_postBPix2023_101.root",
+     69,
+     306
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2023BPix/QCD_PT-300to470_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer23BPixMiniAODv4-130X_mcRun3_2023_realistic_postBPix_v2-v2_DAZSLE_PFNano/260803_174043/0000/MC_postBPix2023_102.root",
+     249,
+     306
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2023BPix/QCD_PT-300to470_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer23BPixMiniAODv4-130X_mcRun3_2023_realistic_postBPix_v2-v2_DAZSLE_PFNano/260803_174043/0000/MC_postBPix2023_103.root",
+     288,
+     307
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2023BPix/QCD_PT-300to470_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer23BPixMiniAODv4-130X_mcRun3_2023_realistic_postBPix_v2-v2_DAZSLE_PFNano/260803_174043/0000/MC_postBPix2023_104.root",
+     161,
+     194
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2023BPix/QCD_PT-300to470_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer23BPixMiniAODv4-130X_mcRun3_2023_realistic_postBPix_v2-v2_DAZSLE_PFNano/260803_174043/0000/MC_postBPix2023_3-7.root",
+     17,
+     58
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2023BPix/QCD_PT-300to470_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer23BPixMiniAODv4-130X_mcRun3_2023_realistic_postBPix_v2-v2_DAZSLE_PFNano/260803_174043/0000/MC_postBPix2023_31.root",
+     247,
+     306
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2023BPix/QCD_PT-300to470_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer23BPixMiniAODv4-130X_mcRun3_2023_realistic_postBPix_v2-v2_DAZSLE_PFNano/260803_174043/0000/MC_postBPix2023_32.root",
+     70,
+     305
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2023BPix/QCD_PT-300to470_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer23BPixMiniAODv4-130X_mcRun3_2023_realistic_postBPix_v2-v2_DAZSLE_PFNano/260803_174043/0000/MC_postBPix2023_42.root",
+     187,
+     237
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2023BPix/QCD_PT-300to470_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer23BPixMiniAODv4-130X_mcRun3_2023_realistic_postBPix_v2-v2_DAZSLE_PFNano/260803_174043/0000/MC_postBPix2023_48.root",
+     53,
+     306
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2023BPix/QCD_PT-300to470_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer23BPixMiniAODv4-130X_mcRun3_2023_realistic_postBPix_v2-v2_DAZSLE_PFNano/260803_174043/0000/MC_postBPix2023_49.root",
+     264,
+     306
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2023BPix/QCD_PT-300to470_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer23BPixMiniAODv4-130X_mcRun3_2023_realistic_postBPix_v2-v2_DAZSLE_PFNano/260803_174043/0000/MC_postBPix2023_58.root",
+     227,
+     305
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2023BPix/QCD_PT-300to470_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer23BPixMiniAODv4-130X_mcRun3_2023_realistic_postBPix_v2-v2_DAZSLE_PFNano/260803_174043/0000/MC_postBPix2023_64.root",
+     251,
+     306
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2023BPix/QCD_PT-300to470_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer23BPixMiniAODv4-130X_mcRun3_2023_realistic_postBPix_v2-v2_DAZSLE_PFNano/260803_174043/0000/MC_postBPix2023_70.root",
+     228,
+     306
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2023BPix/QCD_PT-300to470_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer23BPixMiniAODv4-130X_mcRun3_2023_realistic_postBPix_v2-v2_DAZSLE_PFNano/260803_174043/0000/MC_postBPix2023_71.root",
+     300,
+     307
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2023BPix/QCD_PT-300to470_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer23BPixMiniAODv4-130X_mcRun3_2023_realistic_postBPix_v2-v2_DAZSLE_PFNano/260803_174043/0000/MC_postBPix2023_72.root",
+     230,
+     306
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2023BPix/QCD_PT-300to470_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer23BPixMiniAODv4-130X_mcRun3_2023_realistic_postBPix_v2-v2_DAZSLE_PFNano/260803_174043/0000/MC_postBPix2023_73.root",
+     281,
+     306
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2023BPix/QCD_PT-300to470_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer23BPixMiniAODv4-130X_mcRun3_2023_realistic_postBPix_v2-v2_DAZSLE_PFNano/260803_174043/0000/MC_postBPix2023_74.root",
+     256,
+     306
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2023BPix/QCD_PT-300to470_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer23BPixMiniAODv4-130X_mcRun3_2023_realistic_postBPix_v2-v2_DAZSLE_PFNano/260803_174043/0000/MC_postBPix2023_75.root",
+     293,
+     307
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2023BPix/QCD_PT-300to470_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer23BPixMiniAODv4-130X_mcRun3_2023_realistic_postBPix_v2-v2_DAZSLE_PFNano/260803_174043/0000/MC_postBPix2023_76.root",
+     282,
+     306
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2023BPix/QCD_PT-300to470_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer23BPixMiniAODv4-130X_mcRun3_2023_realistic_postBPix_v2-v2_DAZSLE_PFNano/260803_174043/0000/MC_postBPix2023_79.root",
+     233,
+     306
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2023BPix/QCD_PT-300to470_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer23BPixMiniAODv4-130X_mcRun3_2023_realistic_postBPix_v2-v2_DAZSLE_PFNano/260803_174043/0000/MC_postBPix2023_82.root",
+     225,
+     307
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2023BPix/QCD_PT-300to470_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer23BPixMiniAODv4-130X_mcRun3_2023_realistic_postBPix_v2-v2_DAZSLE_PFNano/260803_174043/0000/MC_postBPix2023_83.root",
+     271,
+     305
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2023BPix/QCD_PT-300to470_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer23BPixMiniAODv4-130X_mcRun3_2023_realistic_postBPix_v2-v2_DAZSLE_PFNano/260803_174043/0000/MC_postBPix2023_84.root",
+     219,
+     220
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2023BPix/QCD_PT-300to470_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer23BPixMiniAODv4-130X_mcRun3_2023_realistic_postBPix_v2-v2_DAZSLE_PFNano/260803_174043/0000/MC_postBPix2023_86.root",
+     243,
+     306
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2023BPix/QCD_PT-300to470_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer23BPixMiniAODv4-130X_mcRun3_2023_realistic_postBPix_v2-v2_DAZSLE_PFNano/260803_174043/0000/MC_postBPix2023_91.root",
+     240,
+     305
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2023BPix/QCD_PT-300to470_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer23BPixMiniAODv4-130X_mcRun3_2023_realistic_postBPix_v2-v2_DAZSLE_PFNano/260803_174043/0000/MC_postBPix2023_92.root",
+     241,
+     307
+    ],
+    [
+     "root://cmseos.fnal.gov//store/user/lpcpfnano/PFNano_Run3/25v2/lzygala/mc_2023BPix/QCD_PT-300to470_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer23BPixMiniAODv4-130X_mcRun3_2023_realistic_postBPix_v2-v2_DAZSLE_PFNano/260803_174043/0000/MC_postBPix2023_98.root",
+     267,
+     307
+    ]
+   ],
+   "failed": [],
+   "zero_event_files": 0
+  },
+  "470to600": {
+   "tasks": {
+    "260728_150225": 297,
+    "260803_174120": 144
+   },
+   "nfiles": 441,
+   "kept": 297,
+   "dropped_dup": 144,
+   "partial_overlap": [],
+   "failed": [],
+   "zero_event_files": 0
+  },
+  "600to800": {
+   "tasks": {
+    "260921_135253": 306
+   },
+   "nfiles": 306,
+   "kept": 306,
+   "dropped_dup": 0,
+   "partial_overlap": [],
+   "failed": [],
+   "zero_event_files": 0
+  },
+  "800to1000": {
+   "tasks": {
+    "260921_135330": 2437
+   },
+   "nfiles": 2437,
+   "kept": 2437,
+   "dropped_dup": 0,
+   "partial_overlap": [],
+   "failed": [],
+   "zero_event_files": 0
+  },
+  "1000": {
+   "tasks": {
+    "260728_150422": 330,
+    "260803_174310": 89
+   },
+   "nfiles": 419,
+   "kept": 330,
+   "dropped_dup": 89,
+   "partial_overlap": [],
+   "failed": [],
+   "zero_event_files": 0
+  }
+ }
+}

@@ -1,0 +1,21 @@
+# 2026-10-23 ttbar-purity study with a 300 GeV candidate-pT baseline (no leading-jet pT window):
+# purity, contamination and the tight-cut scan in the 350-450 category. MC = comp4 specs, data = all SF muon files.
+#   condor_submit tp300-condor.jdl
+universe               = vanilla
+Executable             = shell
+should_transfer_files  = YES
+when_to_transfer_output= ON_EXIT
+transfer_input_files   = shell, ttbar_purity_study.py, scale_factor_2d.py, mc_weights.py, qcd_muenriched_xsecs.py, corrections.py, bad_files.json, data, tp_specs/$(year)/$(tag).json
+x509userproxy          = /uscms/home/zzhao2/x509up_u25132
+on_exit_remove         = (ExitBySignal == False) && (ExitCode == 0)
+max_retries            = 2
+transfer_output_files  = $(tag).coffea
+transfer_output_remaps = "$(tag).coffea=tp300_out/$(year)/$(tag).coffea"
+request_memory         = 2 GB
+Output                 = tp300_logs/$(year)/$(tag).out
+Error                  = tp300_logs/$(year)/$(tag).err
+Log                    = tp300_logs/$(year)/$(tag).log
+Arguments              = coffeateam/coffea-dask-almalinux8:2025.10.2-py3.10 python3 ttbar_purity_study.py --year $(year) --spec $(tag).json --out $(tag).coffea --baseline-pt-min 300
+periodic_hold          = (JobStatus == 2) && (time() - JobCurrentStartDate > 28800)
+periodic_release       = (NumJobStarts < 6) && (HoldReasonCode == 3 || HoldReasonCode == 12 || HoldReasonCode == 13)
+queue year, tag from tp300_redo.txt

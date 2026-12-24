@@ -11,16 +11,20 @@ universe               = vanilla
 Executable             = shell
 should_transfer_files  = YES
 when_to_transfer_output= ON_EXIT
-transfer_input_files   = shell, run_sf_2d.sh, scale_factor_2d.py, corrections.py, summarize_outputs.py, infiles
+transfer_input_files   = shell, run_sf_2d.sh, scale_factor_2d.py, mc_weights.py, qcd_muenriched_xsecs.py, bad_files.json, corrections.py, summarize_outputs.py, infiles, infiles_v14, data
 stream_output = True
 stream_error  = True
 on_exit_remove   = (ExitBySignal == False) && (ExitCode == 0)
 max_retries      = 3
+# hung jobs (stuck after preprocessing for days, 2026-10) are held after 8 h and
+# released, like transfer/IO holds, up to 6 starts
+periodic_hold    = (JobStatus == 2) && ((time() - EnteredCurrentStatus) > 8*3600)
+periodic_release = ((HoldReasonCode == 3) || (HoldReasonCode == 12) || (HoldReasonCode == 13)) && (NumJobStarts < 6)
 # bring these top-level dirs back
 transfer_output_files  = figures_sf_2d, output
 transfer_output_remaps = "figures_sf_2d=sf_2d_$(YEAR)/figures_sf_2d;output=sf_2d_$(YEAR)/output"
 
-request_memory         = 12 GB
+request_memory         = 4 GB
 
 Output                 = sf_2d_$(YEAR)/$(Cluster)_$(Process).out
 Error                  = sf_2d_$(YEAR)/$(Cluster)_$(Process).err

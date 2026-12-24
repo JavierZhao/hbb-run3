@@ -4,6 +4,7 @@ POG JetID and jet veto map helpers for condor_sf scale-factor workflows.
 Used when NanoAOD lacks ``jetId`` (e.g. v15 / 2024) and for Run-3 jet veto maps.
 """
 
+import os
 import awkward as ak
 import correctionlib
 import numpy as np
@@ -168,3 +169,40 @@ def event_passes_jet_veto_map(jets, year, map_type="jetvetomap"):
     in_veto = ak.unflatten(veto_val > 0.0, counts)
     has_veto_jet = ak.fill_none(ak.any(in_veto, axis=1), False)
     return ~ak.to_numpy(has_veto_jet)
+
+# ---------------------------------------------------------------- lumi masks
+# Golden JSON certification. The SF pipeline previously applied none, so
+# uncertified lumisections entered the data denominator. That is not academic:
+# LS 163-170 of run 386693 (era 2024I) contain a localized detector failure at
+# eta ~0.5-1.0, phi ~0.5-1.05 that produces thousands of fake high-pT jets with
+# no real energy deposit, so they fire nothing at L1/HLT and drag the measured
+# trigger efficiency at pT > 800 down from ~0.99 to 0.665. The golden JSON
+# certifies only LS 32-156 for that run, so a lumimask removes them exactly.
+# The jet veto map does NOT catch this -- it is a run-averaged map and this is a
+# single-run, few-lumisection problem.
+_LUMIMASK_FILES = {
+    "2022": "Cert_Collisions2022_355100_362760_Golden.json",
+    "2022EE": "Cert_Collisions2022_355100_362760_Golden.json",
+    "2023": "Cert_Collisions2023_366442_370790_Golden.json",
+    "2023BPix": "Cert_Collisions2023_366442_370790_Golden.json",
+    "2024": "Cert_Collisions2024_378981_386951_Golden.json",
+}
+_LUMIMASK_CACHE = {}
+
+
+def get_lumimask(year):
+    """coffea LumiMask for `year`, or None if the certification file is absent."""
+    if year in _LUMIMASK_CACHE:
+        return _LUMIMASK_CACHE[year]
+    fname = _LUMIMASK_FILES.get(year)
+    mask = None
+    if fname:
+        for base in (os.path.join(os.path.dirname(os.path.abspath(__file__)), "data"),
+                     os.path.dirname(os.path.abspath(__file__))):
+            path = os.path.join(base, fname)
+            if os.path.exists(path):
+                from coffea.lumi_tools import LumiMask
+                mask = LumiMask(path)
+                break
+    _LUMIMASK_CACHE[year] = mask
+    return mask

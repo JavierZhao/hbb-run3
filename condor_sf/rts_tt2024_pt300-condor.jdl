@@ -1,0 +1,21 @@
+# 2026-10-23 isolated-muon records with the tight-ttbar flags (tt_lepveto, tt_btag), 2024 (v15),
+# candidate pT >= 300: nominal and tight ttbar SFs for the 350-450 category from the same records.
+universe               = vanilla
+Executable             = shell
+should_transfer_files  = YES
+when_to_transfer_output= ON_EXIT
+transfer_input_files   = shell, run_ref_trigger_study.sh, ref_trigger_study.py, scale_factor_2d.py, mc_weights.py, qcd_muenriched_xsecs.py, bad_files.json, corrections.py, infiles, data
+x509userproxy          = /uscms/home/zzhao2/x509up_u25132
+on_exit_remove         = (ExitBySignal == False) && (ExitCode == 0)
+max_retries            = 3
+transfer_output_files  = output_rts
+transfer_output_remaps = "output_rts=ref_trig_study_pt300_tt/$(YEAR)"
+request_memory         = 4 GB
+request_cpus           = 1
+Output                 = rts_rerun_logs/ref_trig_study_pt300_tt/$(YEAR)_$(OUTNAME).out
+Error                  = rts_rerun_logs/ref_trig_study_pt300_tt/$(YEAR)_$(OUTNAME).err
+Log                    = rts_rerun_logs/ref_trig_study_pt300_tt/$(YEAR)_$(OUTNAME).log
+Arguments              = coffeateam/coffea-dask-almalinux8:2025.10.2-py3.10 bash run_ref_trigger_study.sh $(YEAR) $(SAMPLE) $(KEYS) $(SLICE) $(OUTNAME) iso 300
+periodic_hold          = (JobStatus == 2) && (time() - JobCurrentStartDate > 28800)
+periodic_release       = (NumJobStarts < 6) && (HoldReasonCode == 3 || HoldReasonCode == 12 || HoldReasonCode == 13)
+queue YEAR, SAMPLE, KEYS, SLICE, OUTNAME from ref_trigger_study_jobs_iso_pt300_tt2024.txt

@@ -1,0 +1,46 @@
+{
+ "_comment": [
+  "Input NanoAOD files that are unreadable and must be excluded from every job.",
+  "Keyed by period. Entries are matched on the file's basename, so the same",
+  "entry works regardless of which XRootD redirector prefixes the URL.",
+  "",
+  "Anything listed here is also subtracted from the sum-of-genWeights used to",
+  "normalise the QCD MuEnriched pT bins (see qcd_muenriched_xsecs.bin_weights),",
+  "so dropping a file does not bias the cross-section weighting.",
+  "",
+  "Verified by scan_neHEF.py, which reads the jet-energy-fraction branches of",
+  "every file in a bin. 2024 NanoAODv15 has no jetId branch, so tight JetID is",
+  "computed from those branches -- one corrupt basket raises and, with the",
+  "sequential executor, kills the whole sub-job."
+ ],
+ "2024": {
+  "a7d8632e-0a31-4d72-9d55-65df40527939.root": {
+   "dataset": "QCD_MuEnriched_PT_800to1000",
+   "error": "cramjam.DecompressionError: lzma data error on FatJet_neHEF",
+   "note": "1 of 673 files in the bin; full-bin scan 2026-08-18 found no others",
+   "found": "2026-08-18"
+  },
+  "a8b89dcb-be50-47da-8b69-3c62b2165825.root": {
+   "dataset": "JetMET0_Run2024G",
+   "error": "RuntimeError: Cannot compute tight JetID (corrupt jet-energy-fraction basket)",
+   "note": "killed dijet_tp data_011of155 (2026-09-30)",
+   "found": "2026-09-30"
+  }
+ },
+ "2022EE": {
+  "b5c5c318-6685-4ec2-bda7-af2908f05639.root": {
+   "dataset": "QCD_MuEnriched_PT_170to300",
+   "error": "cramjam.DecompressionError: lzma data error",
+   "note": "killed the PT_170to300 b02 batch (files 200:264) in the _mu55anti and _mu55anti_pt300 pass_bb/pass_cc productions on every attempt",
+   "found": "2026-09-30"
+  }
+ },
+ "2023BPix": {
+  "d92b6407-b082-4a7f-8be2-fb505c2386c4.root": {
+   "dataset": "QCD_HT1200to1500",
+   "error": "uproot DeserializationError: genWeight TBasket 37 outside expected range",
+   "note": "killed dijet_tp 2023BPix QCD_HT1200to1500 slice 1/9 on every attempt",
+   "found": "2026-09-30"
+  }
+ }
+}

@@ -1,0 +1,17 @@
+# Process composition of the single-muon SF control region (composition_cr.py).
+#   condor_submit comp-condor.jdl      # one job per line of comp_specs/jobs.txt
+universe               = vanilla
+Executable             = shell
+should_transfer_files  = YES
+when_to_transfer_output= ON_EXIT
+transfer_input_files   = shell, composition_cr.py, scale_factor_2d.py, mc_weights.py, qcd_muenriched_xsecs.py, corrections.py, bad_files.json, data, comp_specs/$(tag).json
+on_exit_remove         = (ExitBySignal == False) && (ExitCode == 0)
+max_retries            = 2
+transfer_output_files  = $(tag).json
+transfer_output_remaps = "$(tag).json=comp_out/$(tag).json"
+request_memory         = 4 GB
+Output                 = comp_logs/$(tag).out
+Error                  = comp_logs/$(tag).err
+Log                    = comp_logs/$(tag).log
+Arguments              = coffeateam/coffea-dask-almalinux8:2025.10.2-py3.10 python3 composition_cr.py --year 2024 --spec $(tag).json --out $(tag).json
+queue tag from comp_specs/jobs.txt

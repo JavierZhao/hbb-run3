@@ -1,0 +1,21 @@
+# JDL: pT-threshold systematic scan from a low-baseline coffea pair.
+universe                = vanilla
+Executable              = shell
+should_transfer_files   = YES
+when_to_transfer_output = ON_EXIT
+transfer_input_files    = shell, pt_threshold_scan.py, scale_factor_2d.py, mc_weights.py, qcd_muenriched_xsecs.py, bad_files.json, plot_style.py, corrections.py, sf_2d_$(YEAR)/output, data
+stream_output           = True
+stream_error            = True
+on_exit_remove          = (ExitBySignal == False) && (ExitCode == 0)
+max_retries             = 1
+request_memory          = 6 GB
+
+transfer_output_files   = figures_pt_scan
+transfer_output_remaps  = "figures_pt_scan=figures_pt_scan_$(YEAR)"
+
+Output                  = sf_2d_$(YEAR)/ptscan_$(Cluster)_$(Process).out
+Error                   = sf_2d_$(YEAR)/ptscan_$(Cluster)_$(Process).err
+Log                     = sf_2d_$(YEAR)/ptscan_$(Cluster)_$(Process).log
+
+Arguments               = coffeateam/coffea-dask-almalinux8:2025.10.2-py3.10 python3 pt_threshold_scan.py --year $(YEAR) --region $(REGION:fail) --mc-sample $(MC_SAMPLE:ttbar) --suffix _ptlow --coffea-dir output --outdir figures_pt_scan
+Queue 1

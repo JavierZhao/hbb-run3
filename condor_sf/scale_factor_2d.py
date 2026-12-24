@@ -1,13 +1,37 @@
 import warnings
 warnings.filterwarnings('ignore')
 import os
+import sys
 import awkward as ak
 import uproot
 import hist
 import numpy as np
 from coffea import processor
+
+# ---------------------------------------------------------------------------
+# coffea 2025.10.2 bug fix (upstream: processor/accumulator.py).
+#   class list_accumulator(list, AccumulatorABC):
+#       def identity(self): return list()        <- a PLAIN list
+# AccumulatorABC.__add__/__radd__ both do "ret = self.identity(); ret.add(...)"
+# and dict_accumulator.add() seeds any key missing on one side with
+# value.identity(), so plain lists get planted inside the nested accumulator.
+# The next merge then raises AttributeError("'list' object has no attribute
+# 'add'") and the chunk is lost -- which killed the 2024 pass_cc MC batch
+# covering TTtoLNu2Q files 300-400 on every attempt, while the same files
+# merged fine in the other regions (the trigger is data-dependent).
+# Returning a real list_accumulator restores the intended semantics; only the
+# container type changes, so accumulated contents are identical.
+# ---------------------------------------------------------------------------
+from coffea.processor import accumulator as _coffea_accumulator
+if not isinstance(_coffea_accumulator.list_accumulator().identity(),
+                  _coffea_accumulator.list_accumulator):
+    _coffea_accumulator.list_accumulator.identity = (
+        lambda self: _coffea_accumulator.list_accumulator()
+    )
 from coffea.nanoevents import NanoEventsFactory, NanoAODSchema
 from coffea.processor import dict_accumulator, list_accumulator
+
+import mc_weights  # per-event MC weights ('w'/'pass_w') written by merge_sf_2d_qcd_ptbin.py
 from coffea import util
 
 import matplotlib.pyplot as plt
@@ -29,7 +53,7 @@ import itertools
 import json
 
 # JetID + jet-veto-map helpers (for v15 / 2024 NanoAOD that often lack jetId).
-from corrections import JET_VETOMAP_KEYS, correct_jetid, event_passes_jet_veto_map
+from corrections import JET_VETOMAP_KEYS, correct_jetid, event_passes_jet_veto_map, get_lumimask
 
 
 # txbb+txcc working point for pass/fail region split
@@ -37,7 +61,7 @@ TXBB_WP = 0.82
 
 # Run 2 AN kinematic region for trigger efficiency/SF reporting
 PT_MIN_AN = 450.0
-PT_MAX_AN = 1000.0
+PT_MAX_AN = 1200.0  # analysis fit range ends at 1200 (was 1000 until 2026-10-09)
 MSD_MIN_AN = 40.0
 MSD_MAX_AN = 300.0
 
@@ -58,6 +82,9 @@ POG_YEARS = {
 _JETID_CORRECTION_YEARS = {"2023", "2023BPix", "2024"}
 
 _JETID_FALLBACK_WARNED = False
+
+# input-list directory (set from --infiles-dir in main)
+INFILES_DIR = "infiles"
 
 # Branch-set detection cache: which tagger we're reading on the current worker.
 # Set on first call, kept silent in subsequent calls so the log isn't spammy.
@@ -179,6 +206,39 @@ def get_xcc_score(jets):
     return ak.zeros_like(jets.pt)
 
 
+def _single_flavour_vs_qcd(jets, flavour):
+    """T_X = X / (X + QCD) for X in {bb, cc}, on the same tagger TXbbcc uses.
+
+    globalParT3 ships raw probabilities, so the ratio is formed here. The
+    particleNet v12 branches particleNet_XbbVsQCD / _XccVsQCD are already
+    X / (X + QCD) by construction, so they are returned as they are -- the same
+    quantity the trig_eff/ code has always called "TXbb".
+    """
+    global _TAGGER_SOURCE_CACHE
+    if _TAGGER_SOURCE_CACHE is None:
+        _TAGGER_SOURCE_CACHE = _detect_tagger_source(jets.fields)
+        print(f"[txbb tagger source] {_TAGGER_SOURCE_CACHE}")
+    src = _TAGGER_SOURCE_CACHE
+    if src == 'globalParT3':
+        x = ak.fill_none(jets[f'globalParT3_X{flavour}'], 0.0)
+        qcd = ak.fill_none(jets.globalParT3_QCD, 0.0)
+        return x / (x + qcd + 1e-12)
+    if src in ('particleNet_v12', 'pnetVsQCD_legacy') and f'particleNet_X{flavour}VsQCD' in jets.fields:
+        return ak.fill_none(jets[f'particleNet_X{flavour}VsQCD'], 0.0)
+    return ak.zeros_like(jets.pt)
+
+
+def get_txbb_score(jets):
+    """TXbb = Xbb / (Xbb + QCD). Stored per event for TXbb-binned studies."""
+    return _single_flavour_vs_qcd(jets, 'bb')
+
+
+def get_txcc_score(jets):
+    """TXcc = Xcc / (Xcc + QCD). Stored alongside TXbb so a TXcc-binned
+    study does not need another production."""
+    return _single_flavour_vs_qcd(jets, 'cc')
+
+
 def _fallback_jetid_tight_mask(jets):
     """NanoAOD jetId bitmask when the branch exists (pre-v15 style).
 
@@ -251,7 +311,9 @@ def corrected_jetid_tight_mask(jets, jet_type, year, use_jetid_correction=True):
     """
     global _JETID_FALLBACK_WARNED
 
-    if not use_jetid_correction or year not in _JETID_CORRECTION_YEARS:
+    # 2022/2022EE central NanoAODv12 carries jetId; the private v14 PFNano used by
+    # the analysis does not, so fall through to correctionlib whenever it is absent.
+    if not use_jetid_correction or (year not in _JETID_CORRECTION_YEARS and "jetId" in jets.fields):
         return _fallback_jetid_tight_mask(jets)
 
     if jet_type == "AK8":
@@ -318,7 +380,7 @@ def round_robin_sample_lists(list_of_lists, n_total):
 # pT edges start at 450 (matches the new pT > 450 baseline cut — see
 # create_baseline_selection_mask_new). Old edges 200..360 are now always empty.
 _msd_edges = [0, 30, 60, 90, 120, 160, 220, 300]
-_pt_edges  = [450, 525, 600, 700, 850, 1000]
+_pt_edges  = [450, 525, 600, 700, 850, 1200]  # last bin to the 1200 fit edge (was 1000)
 trig_vars_2d = {
     'pt_vs_msd': {
         'label_x': "Leading Jet $m_{SD}$ [GeV]",
@@ -376,10 +438,17 @@ trigger_dict_periods = {
         # leg is AK8PFJet425_SoftDropMass30 (same pT threshold, looser mSD
         # cut). Verified via probe_2024_ak8_triggers.py on 2026-05-29 across
         # Muon0_Run2024C/F/H/I, TTtoLNu2Q, and QCD_MuEnriched_PT_300to470.
+        #
+        # 2026-09-22: AK8PFJet425_SoftDropMass30 replaced by
+        # AK8PFJet380_SoftDropMass30 (reviewer item 1). Same mSD>30 HLT cut,
+        # lower pT threshold, unprescaled (brilcalc prescale 1, plateau
+        # data/MC 0.978), so it fires whenever the 425 leg does and supersedes
+        # it rather than adding to it. No other year has an equivalent
+        # unprescaled lower-threshold path.
         'AK8PFJet250_SoftDropMass40_PNetBB0p06',
         'PFHT340_QuadPFJet70_50_40_40_PNet2BTagMean0p70',
         'PFJet500',
-        'AK8PFJet425_SoftDropMass30',
+        'AK8PFJet380_SoftDropMass30',
         'PFHT1050',
     ],
 }
@@ -393,7 +462,95 @@ muon_triggers = {
     '2024': ["HLT_Mu50", "HLT_CascadeMu100", "HLT_HighPtTkMu100", "HLT_IsoMu24"],
 }
 
-def create_baseline_selection_mask_new(events, tag, year, txbb_region='inclusive', use_jetid_correction=True, require_muon=True):
+REDIRECTORS = ("cmsxrootd.fnal.gov", "cms-xrd-global.cern.ch", "xrootd-cms.infn.it")
+
+
+def alt_redirector(url, attempt):
+    """`url` through another xrootd redirector on retry `attempt` (0 = unchanged):
+    a file a redirector keeps timing out on is often served fine by another."""
+    if attempt == 0 or not url.startswith("root://"):
+        return url
+    host, rest = url[len("root://"):].split("/", 1)
+    i = REDIRECTORS.index(host) if host in REDIRECTORS else -1
+    return f"root://{REDIRECTORS[(i + attempt) % len(REDIRECTORS)]}/{rest}"
+
+
+def count_entries(files, tries=4, wait=30):
+    """Sum of Events entries over `files` (for --require-complete). Each open is
+    retried; a file that stays unreadable raises, so the job fails loudly instead
+    of losing the file the way skipbadfiles does."""
+    import time
+    total = 0
+    for f in files:
+        for i in range(tries):
+            try:
+                with uproot.open(alt_redirector(f, i), timeout=300) as fh:
+                    total += fh["Events"].num_entries
+                break
+            except Exception as exc:
+                if i == tries - 1:
+                    raise RuntimeError(f"cannot open {f} after {tries} tries: {exc!r}")
+                print(f"  [count_entries] retry {i + 1} for {f}: {exc!r}", flush=True)
+                time.sleep(wait)
+    return total
+
+
+def run_complete(runner, key, files, make_processor, label, tries=4, wait=60):
+    """--require-complete: run `files` one at a time and retry a file until the
+    runner reports every one of its entries processed (skipbadfiles drops files
+    and recoverable executors drop chunks without failing). Per-file outputs hold
+    only per-event arrays/lists, so they are concatenated like per-era outputs.
+    Exits non-zero, before anything is saved, if a file never completes."""
+    import time
+    outs, total = {}, 0
+    for i_f, f in enumerate(files):
+        n_exp = count_entries([f])
+        if n_exp == 0:
+            continue
+        for i in range(tries):
+            try:
+                res = runner({key: [alt_redirector(f, i)]}, treename="Events",
+                             processor_instance=make_processor())
+                got = int(res[1].get("entries", -1)) if res and res[0] is not None else -1
+            except Exception as exc:
+                res, got = None, -1
+                print(f"  [require-complete] {f}: run raised {exc!r}", flush=True)
+            if got == n_exp:
+                outs[i_f] = res[0]
+                total += got
+                break
+            print(f"  [require-complete] {f}: processed {got} of {n_exp} entries "
+                  f"(try {i + 1}/{tries})", flush=True)
+            time.sleep(wait)
+        else:
+            sys.exit(f"INCOMPLETE {key} [{label}]: {f} never processed completely")
+    print(f"  COMPLETE {key} [{label}]: {len(files)} files, {total} entries", flush=True)
+    return _merge_union(list(outs.values())) if outs else None
+
+
+def _merge_union(nodes):
+    """Concatenate per-file outputs over the UNION of keys at every level. The
+    processor's postprocess drops an empty 'w' / 'pass_w' (a file with no selected
+    events), and merge_data_outputs takes its keys from the first node -- so an
+    empty first file used to drop the MC weights of the whole batch (2026-10-09).
+    A node lacks a weight key only when its x list is empty, so the union stays
+    aligned with x."""
+    if isinstance(nodes[0], dict):
+        keys = list(dict.fromkeys(k for n in nodes for k in n))
+        return {k: _merge_union([n[k] for n in nodes if k in n]) for k in keys}
+    arrs = [np.atleast_1d(np.asarray(n)) for n in nodes]
+    return np.concatenate(arrs) if arrs else np.array([])
+
+
+# Tight ttbar selection (--ttbar-tight): medium WP of the era's recommended AK4
+# b-tagger (BTV btagging.json: particleNet_wp_values for 2022-23, UParTAK4_wp_values
+# for 2024).
+TTBAR_TIGHT_BTAG = {"2022": ("btagPNetB", 0.2450), "2022EE": ("btagPNetB", 0.2605),
+                    "2023": ("btagPNetB", 0.1917), "2023BPix": ("btagPNetB", 0.1919),
+                    "2024": ("btagUParTAK4B", 0.1272)}
+
+
+def create_baseline_selection_mask_new(events, tag, year, txbb_region='inclusive', use_jetid_correction=True, require_muon=True, baseline_pt_min=450.0, muon_pt_min=25.0, muon_iso='iso', ttbar_tight=False):
     """
     txbb_region: 'fail'      -> candidatejet (Xbb+Xcc) <  TXBB_WP (0.82) [AN Sec 5.1 Fail]
                  'pass_bb'   -> Xbb+Xcc >= 0.82 AND Xbb > Xcc           [AN Sec 5.1 Pass-bb]
@@ -443,7 +600,10 @@ def create_baseline_selection_mask_new(events, tag, year, txbb_region='inclusive
     # the augmented OR (AK8PFJet250 + AK8PFJet425 + PFJet500 etc.) so the per-bin SF is
     # not biased by the AK8 turn-on shape. q10 study on 2026-05-22 showed augmented_OR SF
     # rises 0.73->0.97 when this cut is applied — see study_extra_triggers.py results.
-    kine_mask = (candidate_pt > 450) & (candidate_msd > 40)
+    # baseline_pt_min is configurable (default 450) so the pT-threshold
+    # systematic study can store events down to a lower floor; the SF at any
+    # higher threshold is then recoverable in post-processing.
+    kine_mask = (candidate_pt > baseline_pt_min) & (candidate_msd > 40)
     baseline_mask &= ak.to_numpy(kine_mask)
 
     # Step 2b: AN Section 5.1 region split on the candidate jet
@@ -493,9 +653,18 @@ def create_baseline_selection_mask_new(events, tag, year, txbb_region='inclusive
     # to skip it and measure trigger efficiency directly on the analysis-region
     # selection.
     if require_muon:
+        # muon_iso='iso' (nominal): the reference muon is isolated, which makes
+        #   the sample mostly top (W -> mu nu).
+        # muon_iso='anti': the reference muon is NON-isolated (pfRelIso04 >= 0.25,
+        #   i.e. mostly from a b/c-hadron decay in another jet) and any isolated
+        #   muon vetoes the event, so the region is QCD-enriched and orthogonal to
+        #   the nominal one. Pair it with a reference OR without IsoMu24.
+        if muon_iso not in ('iso', 'anti'):
+            raise ValueError(f"muon_iso must be 'iso' or 'anti', got {muon_iso!r}")
         muons = events.Muon
+        iso_cut = (muons.pfRelIso04_all < 0.25) if muon_iso == 'iso' else (muons.pfRelIso04_all >= 0.25)
         loose_muon_selection = (
-            (muons.pt > 25) & (abs(muons.eta) < 2.4) & (muons.looseId) & (muons.pfRelIso04_all < 0.25)
+            (muons.pt > muon_pt_min) & (abs(muons.eta) < 2.4) & (muons.looseId) & iso_cut
         )
         loose_muons = muons[loose_muon_selection]
         has_loose_muon = ak.num(loose_muons) >= 1
@@ -508,7 +677,36 @@ def create_baseline_selection_mask_new(events, tag, year, txbb_region='inclusive
         far_enough = ak.fill_none(ak.any(dr > 0.8, axis=1), True)
 
         muon_veto = has_loose_muon & far_enough
+        if muon_iso == 'anti':
+            any_iso = ak.any((muons.pt > 25) & (abs(muons.eta) < 2.4) & muons.looseId
+                             & (muons.pfRelIso04_all < 0.25), axis=1)
+            muon_veto = muon_veto & ~any_iso
         baseline_mask &= ak.to_numpy(muon_veto)
+
+        # ttbar_tight: raise the ttbar purity of the isolated-muon region
+        # (HH4b-style, see ttbar_purity_scan.py): no second isolated muon or loose
+        # electron (pT > 30) -- removes dilepton ttbar -- and a medium b-tagged AK4
+        # jet (pT > 30, |eta| < 2.5, tight ID) with dR > 0.8 from the candidate
+        # jet and dR > 0.4 from the reference muon -- removes W/DY+jets.
+        # ttbar semilep purity 0.35-0.64 -> 0.66-0.81, all top 0.88-0.98.
+        if ttbar_tight:
+            if muon_iso != 'iso':
+                raise ValueError("ttbar_tight is defined for the isolated-muon region only")
+            mu_ref = ak.firsts(loose_muons)
+            n_iso_mu = ak.sum((muons.pt > 30) & (abs(muons.eta) < 2.4) & muons.looseId
+                              & (muons.pfRelIso04_all < 0.25), axis=1)
+            ele = events.Electron
+            n_ele = ak.sum((ele.pt > 30) & (abs(ele.eta) < 2.5) & (ele.cutBased >= 2), axis=1)
+            ak4 = events.Jet
+            ak4_tight = corrected_jetid_tight_mask(ak4, jet_type="AK4", year=year,
+                                                   use_jetid_correction=use_jetid_correction)
+            ak4 = ak4[(ak4.pt > 30) & (abs(ak4.eta) < 2.5) & ak4_tight]
+            bfield, bwp = TTBAR_TIGHT_BTAG[year]
+            away = ((ak.fill_none(ak4.delta_r(candidatejet), 0.0) > 0.8)
+                    & (ak.fill_none(ak4.delta_r(mu_ref), 9.0) > 0.4))
+            has_b = ak.any(away & (ak.fill_none(ak4[bfield], -1.0) >= bwp), axis=1)
+            tight = (n_iso_mu <= 1) & (n_ele == 0) & has_b
+            baseline_mask &= ak.to_numpy(ak.fill_none(tight, False))
 
     assert len(baseline_mask) == n_events, "Baseline mask length does not match number of events!"
     return baseline_mask
@@ -518,26 +716,52 @@ class ScaleFactor2DProcessor(processor.ProcessorABC):
     """
     Calculate 2D trigger scale factors (leading jet pT vs mass) by comparing data and MC efficiencies.
     """
-    def __init__(self, year, trig_vars_2d, baseline_key='Inclusive', txbb_region='inclusive', use_jetid_correction=True):
+    def __init__(self, year, trig_vars_2d, baseline_key='Inclusive', txbb_region='inclusive', use_jetid_correction=True, baseline_pt_min=450.0, extra_triggers=None, apply_lumimask=True, muon_pt_min=25.0, muon_iso='iso', ttbar_tight=False):
         self.year = str(year)
+        self.ttbar_tight = bool(ttbar_tight)
         self.trig_vars_2d = trig_vars_2d
         self.baseline_key = baseline_key
         self.txbb_region = txbb_region
         self.use_jetid_correction = use_jetid_correction
+        self.baseline_pt_min = float(baseline_pt_min)
+        # reference-muon plateau: 25 GeV sits on the IsoMu24 turn-on, 55 GeV is
+        # above the Mu50 one (AN item 2). Configurable so both are reproducible.
+        self.muon_pt_min = float(muon_pt_min)
+        self.apply_lumimask = bool(apply_lumimask)
 
         # Get trigger list and muon triggers for this year
         self.triggers = trigger_dict_periods.get(self.year, [])
         self.muon_triggers = muon_triggers.get(self.year, [])
+        # muon_iso='anti' selects the QCD-enriched region (non-isolated reference
+        # muon, see create_baseline_selection_mask_new). IsoMu24 applies
+        # isolation online, so it cannot record those events and is dropped
+        # from the reference OR in that mode.
+        self.muon_iso = muon_iso
+        if muon_iso == 'anti':
+            self.muon_triggers = [t for t in self.muon_triggers if 'IsoMu' not in t]
+
+        # Candidate triggers under study. They get their own per-trigger
+        # bookkeeping and an 'AugmentedNumerator' (OR of current + candidates),
+        # but are deliberately kept OUT of 'Numerator' so the nominal OR -- and
+        # therefore the SF definition -- is unchanged by running a study.
+        self.extra_triggers = [t for t in (extra_triggers or [])
+                               if t not in self.triggers]
+        self.all_triggers = list(self.triggers) + self.extra_triggers
 
         # Initialize output using accumulators.
         # 'score' / 'pass_score' carry the leading-FatJet (txbb+txcc) per event,
         # used downstream for the AN Fig 9 efficiency-vs-tagger-score plot.
+        # 'score_bb' / 'score_cc' are TXbb = Xbb/(Xbb+QCD) and TXcc of the SAME
+        # candidate, for regions binned in a single-flavour score.
         self.output = dict_accumulator({
             'Baseline': dict_accumulator({
                 var_name: dict_accumulator({
                     'x': list_accumulator(),
                     'y': list_accumulator(),
+                    'w': list_accumulator(),   # genWeight (MC only; dropped for data)
                     'score': list_accumulator(),
+                    'score_bb': list_accumulator(),
+                    'score_cc': list_accumulator(),
                 })
                 for var_name in trig_vars_2d
             }),
@@ -545,7 +769,21 @@ class ScaleFactor2DProcessor(processor.ProcessorABC):
                 var_name: dict_accumulator({
                     'pass_x': list_accumulator(),
                     'pass_y': list_accumulator(),
+                    'pass_w': list_accumulator(),
                     'pass_score': list_accumulator(),
+                    'pass_score_bb': list_accumulator(),
+                    'pass_score_cc': list_accumulator(),
+                })
+                for var_name in trig_vars_2d
+            }),
+            'AugmentedNumerator': dict_accumulator({
+                var_name: dict_accumulator({
+                    'pass_x': list_accumulator(),
+                    'pass_y': list_accumulator(),
+                    'pass_w': list_accumulator(),
+                    'pass_score': list_accumulator(),
+                    'pass_score_bb': list_accumulator(),
+                    'pass_score_cc': list_accumulator(),
                 })
                 for var_name in trig_vars_2d
             }),
@@ -554,11 +792,14 @@ class ScaleFactor2DProcessor(processor.ProcessorABC):
                     var_name: dict_accumulator({
                         'pass_x': list_accumulator(),
                         'pass_y': list_accumulator(),
+                        'pass_w': list_accumulator(),
                         'pass_score': list_accumulator(),
+                        'pass_score_bb': list_accumulator(),
+                        'pass_score_cc': list_accumulator(),
                     })
                     for var_name in trig_vars_2d
                 })
-                for trigger in self.triggers
+                for trigger in self.all_triggers
             })
         })
 
@@ -566,6 +807,26 @@ class ScaleFactor2DProcessor(processor.ProcessorABC):
         output = self.output
         dataset = events.metadata['dataset']
         is_mc = hasattr(events, "genWeight")
+
+        # Golden-JSON certification, data only. Without it uncertified
+        # lumisections enter the denominator; LS 163-170 of run 386693 (2024I)
+        # are a localized detector failure producing fake high-pT jets that fire
+        # no trigger, which alone pulled the pT>800 efficiency from 0.99 to 0.67.
+        if not is_mc and self.apply_lumimask:
+            lm = get_lumimask(self.year)
+            if lm is not None:
+                keep = np.asarray(lm(np.asarray(events.run),
+                                     np.asarray(events.luminosityBlock)))
+                n_before = len(events)
+                events = events[keep]
+                if n_before and len(events) < n_before:
+                    print(f"  [lumimask] {self.year}: kept {len(events)}/{n_before} "
+                          f"events ({100*len(events)/n_before:.1f}%)", flush=True)
+                if len(events) == 0:
+                    return output
+            else:
+                print(f"  [lumimask] WARNING: no certification file for {self.year}; "
+                      f"data is UNMASKED", flush=True)
 
         # First, apply reference muon triggers
         reference_trigger_paths = self.muon_triggers
@@ -586,7 +847,11 @@ class ScaleFactor2DProcessor(processor.ProcessorABC):
             tag=self.baseline_key,
             year=self.year,
             txbb_region=self.txbb_region,
-            use_jetid_correction=self.use_jetid_correction
+            use_jetid_correction=self.use_jetid_correction,
+            baseline_pt_min=self.baseline_pt_min,
+            muon_pt_min=self.muon_pt_min,
+            muon_iso=self.muon_iso,
+            ttbar_tight=self.ttbar_tight,
         )
 
         # Compute 2D variables
@@ -611,6 +876,8 @@ class ScaleFactor2DProcessor(processor.ProcessorABC):
         cand_scores = get_txbb_txcc_score(cand)
         cand_lead = ak.firsts(cand[ak.argmax(cand_scores, axis=1, keepdims=True)])
         score_arr = ak.to_numpy(ak.fill_none(get_txbb_txcc_score(cand_lead), np.nan))
+        score_bb_arr = ak.to_numpy(ak.fill_none(get_txbb_score(cand_lead), np.nan))
+        score_cc_arr = ak.to_numpy(ak.fill_none(get_txcc_score(cand_lead), np.nan))
 
         # Create a valid mask where all variables are not NaN
         valid_vars_mask = np.ones(len(events), dtype=bool)
@@ -620,6 +887,13 @@ class ScaleFactor2DProcessor(processor.ProcessorABC):
 
         # Combined selection for baseline (denominator - no HLT trigger requirement)
         selection_baseline = baseline & valid_vars_mask
+        # Per-event generator weights (MC). Stored next to x / pass_x as 'w' /
+        # 'pass_w' so mc_weights.* picks them up; pythia QCD has genWeight == 1,
+        # powheg ttbar has constant |w| with ~2% negative events.
+        gw = ak.to_numpy(events.genWeight).astype(float) if is_mc else None
+
+        def _w(mask):
+            return gw[np.asarray(ak.to_numpy(mask), dtype=bool)].tolist()
 
         # Fill baseline histograms (denominator)
         for var_name in self.trig_vars_2d:
@@ -631,7 +905,11 @@ class ScaleFactor2DProcessor(processor.ProcessorABC):
 
             output['Baseline'][var_name]['x'].extend(ak.to_numpy(var_x_baseline).tolist())
             output['Baseline'][var_name]['y'].extend(ak.to_numpy(var_y_baseline).tolist())
+            if gw is not None:
+                output['Baseline'][var_name]['w'].extend(_w(selection_baseline))
             output['Baseline'][var_name]['score'].extend(score_arr[selection_baseline].tolist())
+            output['Baseline'][var_name]['score_bb'].extend(score_bb_arr[selection_baseline].tolist())
+            output['Baseline'][var_name]['score_cc'].extend(score_cc_arr[selection_baseline].tolist())
 
         # Build numerator from the OR of all HLT triggers configured for this year
         if len(self.triggers) > 0:
@@ -655,10 +933,38 @@ class ScaleFactor2DProcessor(processor.ProcessorABC):
 
             output['Numerator'][var_name]['pass_x'].extend(ak.to_numpy(var_x_pass).tolist())
             output['Numerator'][var_name]['pass_y'].extend(ak.to_numpy(var_y_pass).tolist())
+            if gw is not None:
+                output['Numerator'][var_name]['pass_w'].extend(_w(selection_pass))
             output['Numerator'][var_name]['pass_score'].extend(score_arr[selection_pass].tolist())
+            output['Numerator'][var_name]['pass_score_bb'].extend(score_bb_arr[selection_pass].tolist())
+            output['Numerator'][var_name]['pass_score_cc'].extend(score_cc_arr[selection_pass].tolist())
+
+        # Augmented OR = nominal OR | candidate triggers under study.
+        if self.extra_triggers:
+            aug_mask = combined_trigger_mask
+            for trigger in self.extra_triggers:
+                tfield = trigger[4:] if trigger.startswith('HLT_') else trigger
+                if tfield in events.HLT.fields:
+                    aug_mask = aug_mask | events.HLT[tfield]
+            selection_pass_aug = baseline & aug_mask & valid_vars_mask
+            for var_name in self.trig_vars_2d:
+                var_x = variables[var_name]['x']
+                var_y = variables[var_name]['y']
+                output['AugmentedNumerator'][var_name]['pass_x'].extend(
+                    ak.to_numpy(var_x[selection_pass_aug]).tolist())
+                output['AugmentedNumerator'][var_name]['pass_y'].extend(
+                    ak.to_numpy(var_y[selection_pass_aug]).tolist())
+                if gw is not None:
+                    output['AugmentedNumerator'][var_name]['pass_w'].extend(_w(selection_pass_aug))
+                output['AugmentedNumerator'][var_name]['pass_score'].extend(
+                    score_arr[selection_pass_aug].tolist())
+                output['AugmentedNumerator'][var_name]['pass_score_bb'].extend(
+                    score_bb_arr[selection_pass_aug].tolist())
+                output['AugmentedNumerator'][var_name]['pass_score_cc'].extend(
+                    score_cc_arr[selection_pass_aug].tolist())
 
         # Fill per-trigger histograms
-        for trigger in self.triggers:
+        for trigger in self.all_triggers:
             tfield = trigger[4:] if trigger.startswith('HLT_') else trigger
             if tfield in events.HLT.fields:
                 trigger_mask = events.HLT[tfield]
@@ -673,29 +979,54 @@ class ScaleFactor2DProcessor(processor.ProcessorABC):
 
                     output['PerTrigger'][trigger][var_name]['pass_x'].extend(ak.to_numpy(var_x_pass).tolist())
                     output['PerTrigger'][trigger][var_name]['pass_y'].extend(ak.to_numpy(var_y_pass).tolist())
+                    if gw is not None:
+                        output['PerTrigger'][trigger][var_name]['pass_w'].extend(_w(selection_pass_single))
                     output['PerTrigger'][trigger][var_name]['pass_score'].extend(
                         score_arr[selection_pass_single].tolist()
+                    )
+                    output['PerTrigger'][trigger][var_name]['pass_score_bb'].extend(
+                        score_bb_arr[selection_pass_single].tolist()
+                    )
+                    output['PerTrigger'][trigger][var_name]['pass_score_cc'].extend(
+                        score_cc_arr[selection_pass_single].tolist()
                     )
 
         return output
 
     def postprocess(self, accumulator):
+        # Weights: arrays where filled (MC); removed where empty (data), so a
+        # data leaf looks exactly as before and mc_weights treats it as unweighted.
+        def _fix_w(leaf, wkey, xkey):
+            if wkey not in leaf:
+                return
+            w = np.asarray(leaf[wkey], dtype=float)
+            if len(w) == 0 or len(w) != len(leaf.get(xkey, [])):
+                del leaf[wkey]
+            else:
+                leaf[wkey] = w
+        for key in ('Baseline', 'Numerator', 'AugmentedNumerator'):
+            for var_name in accumulator.get(key, {}):
+                _fix_w(accumulator[key][var_name], 'w' if key == 'Baseline' else 'pass_w',
+                       'x' if key == 'Baseline' else 'pass_x')
+        for trigger in accumulator.get('PerTrigger', {}):
+            for var_name in accumulator['PerTrigger'][trigger]:
+                _fix_w(accumulator['PerTrigger'][trigger][var_name], 'pass_w', 'pass_x')
         # Convert lists to arrays
         for key in accumulator:
             if key == 'Baseline':
                 for var_name in accumulator[key]:
-                    for sub in ('x', 'y', 'score'):
+                    for sub in ('x', 'y', 'score', 'score_bb', 'score_cc'):
                         if sub in accumulator[key][var_name]:
                             accumulator[key][var_name][sub] = np.array(accumulator[key][var_name][sub])
             elif key == 'Numerator':
                 for var_name in accumulator[key]:
-                    for sub in ('pass_x', 'pass_y', 'pass_score'):
+                    for sub in ('pass_x', 'pass_y', 'pass_score', 'pass_score_bb', 'pass_score_cc'):
                         if sub in accumulator[key][var_name]:
                             accumulator[key][var_name][sub] = np.array(accumulator[key][var_name][sub])
             elif key == 'PerTrigger':
                 for trigger in accumulator[key]:
                     for var_name in accumulator[key][trigger]:
-                        for sub in ('pass_x', 'pass_y', 'pass_score'):
+                        for sub in ('pass_x', 'pass_y', 'pass_score', 'pass_score_bb', 'pass_score_cc'):
                             if sub in accumulator[key][trigger][var_name]:
                                 accumulator[key][trigger][var_name][sub] = np.array(
                                     accumulator[key][trigger][var_name][sub]
@@ -727,35 +1058,44 @@ def plot_2d_scale_factors(output_data, output_mc, trig_vars_2d, save_dir=None, y
         bins_y = var_info['axis_y'].edges
 
         # Get baseline (total) data for both data and MC
-        baseline_x_data = np.array(output_data['Baseline'][var_name]['x'])
-        baseline_y_data = np.array(output_data['Baseline'][var_name]['y'])
-        baseline_x_mc = np.array(output_mc['Baseline'][var_name]['x'])
-        baseline_y_mc = np.array(output_mc['Baseline'][var_name]['y'])
+        base_leaf_data = output_data['Baseline'][var_name]
+        base_leaf_mc = output_mc['Baseline'][var_name]
+        baseline_x_data = np.array(base_leaf_data['x'])
+        baseline_y_data = np.array(base_leaf_data['y'])
+        baseline_x_mc = np.array(base_leaf_mc['x'])
+        baseline_y_mc = np.array(base_leaf_mc['y'])
 
         # Get numerator data for both data and MC
-        pass_x_data = np.array(output_data['Numerator'][var_name]['pass_x'])
-        pass_y_data = np.array(output_data['Numerator'][var_name]['pass_y'])
-        pass_x_mc = np.array(output_mc['Numerator'][var_name]['pass_x'])
-        pass_y_mc = np.array(output_mc['Numerator'][var_name]['pass_y'])
+        num_leaf_data = output_data['Numerator'][var_name]
+        num_leaf_mc = output_mc['Numerator'][var_name]
+        pass_x_data = np.array(num_leaf_data['pass_x'])
+        pass_y_data = np.array(num_leaf_data['pass_y'])
+        pass_x_mc = np.array(num_leaf_mc['pass_x'])
+        pass_y_mc = np.array(num_leaf_mc['pass_y'])
 
-        # Create 2D histograms for baseline (denominator)
-        hist_baseline_data, xedges, yedges = np.histogram2d(
-            baseline_x_data, baseline_y_data,
-            bins=[bins_x, bins_y]
+        # Per-event MC weights, if this output came from a weighted merge (the
+        # stitched QCD MuEnriched pT bins). None for data and for legacy
+        # unweighted coffea, in which case everything below reduces to counts.
+        w_base_mc = mc_weights.den_weights(base_leaf_mc, baseline_x_mc)
+        w_pass_mc = mc_weights.num_weights(num_leaf_mc, pass_x_mc)
+        w_base_data = mc_weights.den_weights(base_leaf_data, baseline_x_data)
+        w_pass_data = mc_weights.num_weights(num_leaf_data, pass_x_data)
+
+        # Create 2D histograms for baseline (denominator). sumw2 is tracked so
+        # the binomial errors below can use effective rather than raw counts.
+        hist_baseline_data, sw2_baseline_data, xedges, yedges = mc_weights.hist2d(
+            baseline_x_data, baseline_y_data, [bins_x, bins_y], w_base_data
         )
-        hist_baseline_mc, _, _ = np.histogram2d(
-            baseline_x_mc, baseline_y_mc,
-            bins=[bins_x, bins_y]
+        hist_baseline_mc, sw2_baseline_mc, _, _ = mc_weights.hist2d(
+            baseline_x_mc, baseline_y_mc, [bins_x, bins_y], w_base_mc
         )
 
         # Create 2D histograms for passing events (numerator)
-        hist_pass_data, _, _ = np.histogram2d(
-            pass_x_data, pass_y_data,
-            bins=[bins_x, bins_y]
+        hist_pass_data, sw2_pass_data, _, _ = mc_weights.hist2d(
+            pass_x_data, pass_y_data, [bins_x, bins_y], w_pass_data
         )
-        hist_pass_mc, _, _ = np.histogram2d(
-            pass_x_mc, pass_y_mc,
-            bins=[bins_x, bins_y]
+        hist_pass_mc, sw2_pass_mc, _, _ = mc_weights.hist2d(
+            pass_x_mc, pass_y_mc, [bins_x, bins_y], w_pass_mc
         )
 
         # Calculate efficiencies
@@ -784,10 +1124,15 @@ def plot_2d_scale_factors(output_data, output_mc, trig_vars_2d, save_dir=None, y
 
         # Per-bin statistical uncertainty: binomial Gaussian on each efficiency,
         # propagated to SF assuming independence.
-        _, sf_unc = sf_err_from_counts(
-            hist_pass_data, hist_baseline_data,
-            hist_pass_mc,   hist_baseline_mc,
-        )
+        # Errors are driven by the effective entry count behind each
+        # denominator; binomial_inputs rescales (sumw_pass, sumw_base) so the
+        # efficiency is preserved and the statistics are the effective ones.
+        # Identical to the raw counts when the weights are all 1.
+        k_d_b, n_d_b = mc_weights.binomial_inputs(
+            hist_pass_data, hist_baseline_data, sw2_baseline_data)
+        k_m_b, n_m_b = mc_weights.binomial_inputs(
+            hist_pass_mc, hist_baseline_mc, sw2_baseline_mc)
+        _, sf_unc = sf_err_from_counts(k_d_b, n_d_b, k_m_b, n_m_b)
         sf_unc[~valid_sf] = np.nan
 
         # Calculate total efficiency and SF
@@ -832,7 +1177,9 @@ def plot_2d_scale_factors(output_data, output_mc, trig_vars_2d, save_dir=None, y
         ax2.set_xlabel(var_info['label_x'], fontsize=12)
         ax2.set_ylabel(var_info['label_y'], fontsize=12)
         ax2.set_title(f"MC Efficiency\nOverall: {total_eff_mc:.2%}", fontsize=12)
-        hep.cms.label(ax=ax2, data=False, year=year, com="13.6", label="Simulation", fontsize=10)
+        # data=False already renders "CMS Simulation"; passing label="Simulation"
+        # on top of it printed "CMS Simulation Simulation" on every MC panel.
+        hep.cms.label(ax=ax2, data=False, year=year, com="13.6", fontsize=10)
 
         # Plot 3: Scale Factor
         ax3 = axes[2]
@@ -900,7 +1247,8 @@ def plot_2d_scale_factors(output_data, output_mc, trig_vars_2d, save_dir=None, y
 
 def plot_1d_efficiency_projections(output_data, output_mc, trig_vars_2d, triggers,
                                    save_dir=None, year='2022', show_img=False,
-                                   pt_min_plateau=PT_MIN_AN, msd_min_plot=MSD_MIN_AN):
+                                   pt_min_plateau=PT_MIN_AN, msd_min_plot=MSD_MIN_AN,
+                                   mc_label="MC"):
     """
     Plot 1D trigger efficiency projections matching AN Figs 3-4, 6-7, 10-11 style.
 
@@ -909,7 +1257,7 @@ def plot_1d_efficiency_projections(output_data, output_mc, trig_vars_2d, trigger
       - efficiency_vs_msd_*.png : efficiency vs leading jet mSD (full range, pT >= pt_min_plateau)
 
     The kinematic range used for *calculating* the plateau efficiency values in tables is
-    450 <= pT < 1000 GeV, 40 <= mSD < 300 GeV (enforced in generate_per_trigger_efficiency_csv).
+    PT_MIN_AN <= pT < PT_MAX_AN, 40 <= mSD < 300 GeV (enforced in generate_per_trigger_efficiency_csv).
     Here we plot the full range so the turn-on is visible, matching the AN figure style.
     """
     if save_dir is None:
@@ -922,7 +1270,7 @@ def plot_1d_efficiency_projections(output_data, output_mc, trig_vars_2d, trigger
         return
 
     # Full-range bins for plotting (to show turn-on)
-    pt_bins  = np.linspace(200, 1000, 33)   # ~25 GeV per bin
+    pt_bins  = np.linspace(200, 1200, 41)   # ~25 GeV per bin
     msd_bins = np.linspace(0, 300, 31)      # 10 GeV per bin
 
     # Build ordered list: individual triggers first, then OR ("Soup")
@@ -937,31 +1285,40 @@ def plot_1d_efficiency_projections(output_data, output_mc, trig_vars_2d, trigger
     def _eff_arrays(output, key, axis, bins, plateau_mask_fn=None):
         """Return (bin_centers, efficiency, eff_err) arrays for one trigger key and one axis."""
         if key == 'OR':
-            pass_x = np.array(output['Numerator'][var_name]['pass_x'])
-            pass_y = np.array(output['Numerator'][var_name]['pass_y'])
+            num_leaf = output['Numerator'][var_name]
         else:
             if 'PerTrigger' not in output or key not in output['PerTrigger']:
                 return None, None, None
-            pass_x = np.array(output['PerTrigger'][key][var_name]['pass_x'])
-            pass_y = np.array(output['PerTrigger'][key][var_name]['pass_y'])
+            num_leaf = output['PerTrigger'][key][var_name]
+        pass_x = np.array(num_leaf['pass_x'])
+        pass_y = np.array(num_leaf['pass_y'])
 
-        base_x = np.array(output['Baseline'][var_name]['x'])
-        base_y = np.array(output['Baseline'][var_name]['y'])
+        base_leaf = output['Baseline'][var_name]
+        base_x = np.array(base_leaf['x'])
+        base_y = np.array(base_leaf['y'])
+
+        # None unless this output came from a weighted (xsec/sumw) merge.
+        w_base = mc_weights.den_weights(base_leaf, base_x)
+        w_pass = mc_weights.num_weights(num_leaf, pass_x)
 
         if plateau_mask_fn is not None:
             pm_base = plateau_mask_fn(base_x, base_y)
             pm_pass = plateau_mask_fn(pass_x, pass_y)
             base_x, base_y = base_x[pm_base], base_y[pm_base]
             pass_x, pass_y = pass_x[pm_pass], pass_y[pm_pass]
+            w_base = mc_weights.apply_mask(w_base, pm_base)
+            w_pass = mc_weights.apply_mask(w_pass, pm_pass)
 
         if axis == 'pt':
-            n_base, _ = np.histogram(base_y, bins=bins)
-            n_pass, _ = np.histogram(pass_y, bins=bins)
+            sw_base, sw2_base = mc_weights.hist1d(base_y, bins, w_base)
+            sw_pass, sw2_pass = mc_weights.hist1d(pass_y, bins, w_pass)
         else:  # msd
-            n_base, _ = np.histogram(base_x, bins=bins)
-            n_pass, _ = np.histogram(pass_x, bins=bins)
+            sw_base, sw2_base = mc_weights.hist1d(base_x, bins, w_base)
+            sw_pass, sw2_pass = mc_weights.hist1d(pass_x, bins, w_pass)
 
-        eff, err = binomial_eff_err(n_pass, n_base)
+        # eff from the sums of weights, error from the effective statistics.
+        eff, err = binomial_eff_err(
+            *mc_weights.binomial_inputs(sw_pass, sw_base, sw2_base))
         centers = 0.5 * (bins[:-1] + bins[1:])
         return centers, eff, err
 
@@ -989,7 +1346,7 @@ def plot_1d_efficiency_projections(output_data, output_mc, trig_vars_2d, trigger
     _draw_panel(ax_d,  output_data, is_data=True,  axis='pt', bins=pt_bins)
     _draw_panel(ax_mc, output_mc,   is_data=False, axis='pt', bins=pt_bins)
     for ax, title in [(ax_d, "Triggers ($\\mu$ ref, all $m_{SD}$)"),
-                      (ax_mc, "Triggers (QCD MC, all $m_{SD}$)")]:
+                      (ax_mc, f"Triggers ({mc_label}, all $m_{{SD}}$)")]:
         ax.set_xlabel("Leading jet $p_T$ [GeV]", fontsize=13)
         ax.set_ylabel("Trigger Efficiency", fontsize=13)
         ax.set_xlim(pt_bins[0], pt_bins[-1])
@@ -1012,7 +1369,7 @@ def plot_1d_efficiency_projections(output_data, output_mc, trig_vars_2d, trigger
     _draw_panel(ax_mc, output_mc,   is_data=False, axis='msd', bins=msd_bins, plateau_mask_fn=plateau_fn)
     for ax, title in [
         (ax_d,  f"Triggers ($\\mu$ ref, jet $p_T \\geq {pt_min_plateau:.0f}$)"),
-        (ax_mc, f"Triggers (QCD MC, jet $p_T \\geq {pt_min_plateau:.0f}$)")
+        (ax_mc, f"Triggers ({mc_label}, jet $p_T \\geq {pt_min_plateau:.0f}$)")
     ]:
         ax.set_xlabel("Leading jet $m_{{SD}}$ [GeV]", fontsize=13)
         ax.set_ylabel("Trigger Efficiency", fontsize=13)
@@ -1049,25 +1406,36 @@ def plot_baseline_kinematic_distributions(output_data, output_mc, save_dir=None,
     if var_name not in output_data.get('Baseline', {}):
         return
 
-    pt_d   = np.asarray(output_data['Baseline'][var_name].get('y', []))
-    msd_d  = np.asarray(output_data['Baseline'][var_name].get('x', []))
-    sc_d   = np.asarray(output_data['Baseline'][var_name].get('score', []))
-    pt_m   = np.asarray(output_mc['Baseline'][var_name].get('y', []))
-    msd_m  = np.asarray(output_mc['Baseline'][var_name].get('x', []))
-    sc_m   = np.asarray(output_mc['Baseline'][var_name].get('score', []))
+    base_leaf_data = output_data['Baseline'][var_name]
+    base_leaf_mc = output_mc['Baseline'][var_name]
+    pt_d   = np.asarray(base_leaf_data.get('y', []))
+    msd_d  = np.asarray(base_leaf_data.get('x', []))
+    sc_d   = np.asarray(base_leaf_data.get('score', []))
+    pt_m   = np.asarray(base_leaf_mc.get('y', []))
+    msd_m  = np.asarray(base_leaf_mc.get('x', []))
+    sc_m   = np.asarray(base_leaf_mc.get('score', []))
 
     if pt_d.size == 0 or pt_m.size == 0:
         print(f"  plot_baseline_kinematic_distributions: empty data or MC; skipping.")
         return
 
+    # Per-event weights when the MC came from a weighted (xsec/sumw) merge; the
+    # MC *shape* here is only meaningful once the QCD pT bins are stitched with
+    # their cross sections.
+    w_d = mc_weights.den_weights(base_leaf_data, pt_d)
+    w_m = mc_weights.den_weights(base_leaf_mc, pt_m)
+
     # MC normalised to data integral so shape comparison is meaningful regardless of cross-section
-    mc_norm = pt_d.size / max(pt_m.size, 1)
+    sumw_d = float(w_d.sum()) if w_d is not None else float(pt_d.size)
+    sumw_m = float(w_m.sum()) if w_m is not None else float(pt_m.size)
+    mc_norm = sumw_d / max(sumw_m, 1e-12)
 
     panels = [
         ('pt',  pt_d,  pt_m,  np.linspace(300, 1500, 25), "Leading jet $p_T$ [GeV]"),
         ('msd', msd_d, msd_m, np.linspace(40,  300, 27),  "Leading jet $m_{SD}$ [GeV]"),
         ('score', sc_d, sc_m, np.linspace(0,   1,   21),  "Leading jet $X_{bb} + X_{cc}$"),
     ]
+    # Same weights for every panel: all three are per-event Baseline arrays.
 
     fig = plt.figure(figsize=(21, 7))
     for i, (vname, xd, xm, bins, xlabel) in enumerate(panels):
@@ -1076,13 +1444,18 @@ def plot_baseline_kinematic_distributions(output_data, output_mc, save_dir=None,
         ax  = fig.add_subplot(gs[0, i])
         rax = fig.add_subplot(gs[1, i], sharex=ax)
 
-        nd, edges = np.histogram(xd, bins=bins)
-        nm, _     = np.histogram(xm, bins=bins)
+        nd, nd_w2 = mc_weights.hist1d(xd, bins, w_d)
+        nm, nm_w2 = mc_weights.hist1d(xm, bins, w_m)
+        edges = np.asarray(bins, dtype=float)
         nm_scaled = nm * mc_norm
+        # Effective counts drive the error bars (== raw counts when unweighted).
+        nd_eff = mc_weights.eff_counts(nd, nd_w2)
+        nm_eff = mc_weights.eff_counts(nm, nm_w2)
         centers = 0.5 * (edges[:-1] + edges[1:])
         widths  = np.diff(edges)
 
-        ax.errorbar(centers, nd, yerr=np.sqrt(nd), fmt='o', color='black',
+        ax.errorbar(centers, nd, yerr=nd / np.sqrt(np.clip(nd_eff, 1, None)),
+                    fmt='o', color='black',
                     label='Data', markersize=4, capsize=2)
         ax.bar(centers, nm_scaled, width=widths, color='tab:red', alpha=0.4,
                label='MC (norm. to data)', edgecolor='tab:red')
@@ -1097,7 +1470,8 @@ def plot_baseline_kinematic_distributions(output_data, output_mc, save_dir=None,
         with np.errstate(divide='ignore', invalid='ignore'):
             ratio = np.where(nm_scaled > 0, nd / nm_scaled, np.nan)
             ratio_err = np.where((nm_scaled > 0) & (nd > 0),
-                                 ratio * np.sqrt(1.0 / np.clip(nd, 1, None) + 1.0 / np.clip(nm, 1, None)),
+                                 ratio * np.sqrt(1.0 / np.clip(nd_eff, 1, None)
+                                                 + 1.0 / np.clip(nm_eff, 1, None)),
                                  np.nan)
         rax.errorbar(centers, ratio, yerr=ratio_err, fmt='o', color='black',
                      markersize=4, capsize=2)
@@ -1149,28 +1523,35 @@ def plot_efficiency_vs_score(output_data, output_mc, trig_vars_2d, triggers,
 
     def _curves(output, key):
         if key == 'OR':
-            ps = np.asarray(output['Numerator'][var_name].get('pass_score', []))
-            px = np.asarray(output['Numerator'][var_name].get('pass_x', []))
-            py = np.asarray(output['Numerator'][var_name].get('pass_y', []))
+            num_leaf = output['Numerator'][var_name]
         else:
             if 'PerTrigger' not in output or key not in output['PerTrigger']:
                 return None, None, None
-            ps = np.asarray(output['PerTrigger'][key][var_name].get('pass_score', []))
-            px = np.asarray(output['PerTrigger'][key][var_name].get('pass_x', []))
-            py = np.asarray(output['PerTrigger'][key][var_name].get('pass_y', []))
-        bs = np.asarray(output['Baseline'][var_name].get('score', []))
-        bx = np.asarray(output['Baseline'][var_name].get('x', []))
-        by = np.asarray(output['Baseline'][var_name].get('y', []))
+            num_leaf = output['PerTrigger'][key][var_name]
+        ps = np.asarray(num_leaf.get('pass_score', []))
+        px = np.asarray(num_leaf.get('pass_x', []))
+        py = np.asarray(num_leaf.get('pass_y', []))
+        base_leaf = output['Baseline'][var_name]
+        bs = np.asarray(base_leaf.get('score', []))
+        bx = np.asarray(base_leaf.get('x', []))
+        by = np.asarray(base_leaf.get('y', []))
 
         if bs.size == 0:
             return None, None, None
 
+        # None unless this output came from a weighted (xsec/sumw) merge.
+        w_b = mc_weights.den_weights(base_leaf, bx)
+        w_p = mc_weights.num_weights(num_leaf, px)
+
         plateau_b = (by >= pt_min_plateau) & (bx >= msd_min_plateau) & np.isfinite(bs)
         plateau_p = (py >= pt_min_plateau) & (px >= msd_min_plateau) & np.isfinite(ps)
 
-        n_b, _ = np.histogram(bs[plateau_b], bins=score_bins)
-        n_p, _ = np.histogram(ps[plateau_p], bins=score_bins)
-        eff, err = binomial_eff_err(n_p, n_b)
+        sw_b, sw2_b = mc_weights.hist1d(bs[plateau_b], score_bins,
+                                        mc_weights.apply_mask(w_b, plateau_b))
+        sw_p, sw2_p = mc_weights.hist1d(ps[plateau_p], score_bins,
+                                        mc_weights.apply_mask(w_p, plateau_p))
+        eff, err = binomial_eff_err(
+            *mc_weights.binomial_inputs(sw_p, sw_b, sw2_b))
         centers = 0.5 * (score_bins[:-1] + score_bins[1:])
         return centers, eff, err
 
@@ -1212,6 +1593,35 @@ def plot_efficiency_vs_score(output_data, output_mc, trig_vars_2d, triggers,
     plt.close(fig)
 
 
+def load_bad_files(year, base_dir=None):
+    """Basenames of known-unreadable input files for `year` (see bad_files.json).
+
+    Matching is on basename so an entry survives a redirector rewrite. Returns an
+    empty set when the list is absent, so this is a no-op for a checkout without
+    one.
+    """
+    if base_dir is None:
+        base_dir = os.path.dirname(os.path.abspath(__file__))
+    path = os.path.join(base_dir, "bad_files.json")
+    if not os.path.exists(path):
+        return set()
+    with open(path) as fh:
+        payload = json.load(fh)
+    return set(payload.get(str(year), {}))
+
+
+def drop_bad_files(samples, bad_basenames, label=""):
+    """Filter a file list against the quarantine set, reporting what was cut."""
+    if not bad_basenames:
+        return samples
+    kept = [u for u in samples if os.path.basename(u) not in bad_basenames]
+    n_cut = len(samples) - len(kept)
+    if n_cut:
+        print(f"  ! {label}: dropped {n_cut} known-bad file(s) "
+              f"(see bad_files.json); {len(kept)} remain")
+    return kept
+
+
 def _era_from_key(file_key):
     """Map a MuonData file key to an AN-style era label.
 
@@ -1232,57 +1642,31 @@ def merge_data_outputs(per_era_outputs):
     """
     Concatenate per-era data accumulator dicts into a single combined output,
     so the downstream 2D / 1D plotting functions can run unchanged.
+
+    Schema-agnostic: it merges whatever top-level keys the per-era outputs
+    actually carry. The previous version hardcoded Baseline/Numerator/PerTrigger,
+    which silently DROPPED any newly added accumulator (e.g. AugmentedNumerator)
+    from the data side while keeping it on the MC side -- a mismatch that is easy
+    to miss because nothing errors.
     """
     if len(per_era_outputs) == 0:
         return None
     if len(per_era_outputs) == 1:
         return next(iter(per_era_outputs.values()))
 
-    keys = list(per_era_outputs.keys())
-    template = per_era_outputs[keys[0]]
-    merged = {
-        'Baseline':  {vn: {sub: [] for sub in template['Baseline'][vn]}  for vn in template['Baseline']},
-        'Numerator': {vn: {sub: [] for sub in template['Numerator'][vn]} for vn in template['Numerator']},
-        'PerTrigger': {
-            trig: {vn: {sub: [] for sub in template['PerTrigger'][trig][vn]}
-                   for vn in template['PerTrigger'][trig]}
-            for trig in template['PerTrigger']
-        },
-    }
-    for k in keys:
-        out = per_era_outputs[k]
-        for vn in out['Baseline']:
-            for sub in out['Baseline'][vn]:
-                merged['Baseline'][vn][sub].append(np.asarray(out['Baseline'][vn][sub]))
-        for vn in out['Numerator']:
-            for sub in out['Numerator'][vn]:
-                merged['Numerator'][vn][sub].append(np.asarray(out['Numerator'][vn][sub]))
-        for trig in out['PerTrigger']:
-            for vn in out['PerTrigger'][trig]:
-                for sub in out['PerTrigger'][trig][vn]:
-                    merged['PerTrigger'][trig][vn][sub].append(
-                        np.asarray(out['PerTrigger'][trig][vn][sub])
-                    )
-    # concatenate
-    for vn in merged['Baseline']:
-        for sub in merged['Baseline'][vn]:
-            merged['Baseline'][vn][sub] = np.concatenate(merged['Baseline'][vn][sub]) \
-                if merged['Baseline'][vn][sub] else np.array([])
-    for vn in merged['Numerator']:
-        for sub in merged['Numerator'][vn]:
-            merged['Numerator'][vn][sub] = np.concatenate(merged['Numerator'][vn][sub]) \
-                if merged['Numerator'][vn][sub] else np.array([])
-    for trig in merged['PerTrigger']:
-        for vn in merged['PerTrigger'][trig]:
-            for sub in merged['PerTrigger'][trig][vn]:
-                merged['PerTrigger'][trig][vn][sub] = np.concatenate(merged['PerTrigger'][trig][vn][sub]) \
-                    if merged['PerTrigger'][trig][vn][sub] else np.array([])
-    return merged
+    def _merge(nodes):
+        first = nodes[0]
+        if isinstance(first, dict):
+            return {k: _merge([n[k] for n in nodes if k in n]) for k in first}
+        arrs = [np.atleast_1d(np.asarray(n)) for n in nodes]
+        return np.concatenate(arrs) if arrs else np.array([])
+
+    return _merge([per_era_outputs[k] for k in per_era_outputs])
 
 
 def generate_per_era_efficiency_csv(per_era_data, output_mc, trig_vars_2d, triggers,
                                      save_dir=None, year='2022',
-                                     pt_min=450, pt_max=1000, msd_min=0, msd_max=300):
+                                     pt_min=450, pt_max=PT_MAX_AN, msd_min=0, msd_max=300):
     """
     Write an AN-style table (Tables 2-4 layout): one row per trigger,
     one column per data era plus a final 'MC' column. Cells are efficiencies
@@ -1302,23 +1686,33 @@ def generate_per_era_efficiency_csv(per_era_data, output_mc, trig_vars_2d, trigg
     eras = sorted(per_era_data.keys())
 
     def _eff_err_in_window(out, trigger):
-        """Return (eff, err, k_pass, n_base) integrated over the AN window."""
-        bx = np.asarray(out['Baseline'][var_name]['x'])
-        by = np.asarray(out['Baseline'][var_name]['y'])
+        """Return (eff, err, k_pass, n_base) integrated over the AN window.
+
+        k_pass / n_base are sums of per-event weights when the output came from
+        a weighted (xsec/sumw) merge, and plain counts otherwise; the error uses
+        effective counts either way.
+        """
+        base_leaf = out['Baseline'][var_name]
+        bx = np.asarray(base_leaf['x'])
+        by = np.asarray(base_leaf['y'])
+        w_base = mc_weights.den_weights(base_leaf, bx)
         base_cut = (by >= pt_min) & (by < pt_max) & (bx >= msd_min) & (bx < msd_max)
-        n_base = int(np.sum(base_cut))
+        n_base, n_base_w2 = mc_weights.sum_in_mask(bx, base_cut, w_base)
 
         if trigger == 'OR':
-            px = np.asarray(out['Numerator'][var_name]['pass_x'])
-            py = np.asarray(out['Numerator'][var_name]['pass_y'])
+            num_leaf = out['Numerator'][var_name]
         else:
             if 'PerTrigger' not in out or trigger not in out['PerTrigger']:
                 return 0.0, 0.0, 0, n_base
-            px = np.asarray(out['PerTrigger'][trigger][var_name]['pass_x'])
-            py = np.asarray(out['PerTrigger'][trigger][var_name]['pass_y'])
+            num_leaf = out['PerTrigger'][trigger][var_name]
+        px = np.asarray(num_leaf['pass_x'])
+        py = np.asarray(num_leaf['pass_y'])
+        w_pass = mc_weights.num_weights(num_leaf, px)
         pass_cut = (py >= pt_min) & (py < pt_max) & (px >= msd_min) & (px < msd_max)
-        k_pass = int(np.sum(pass_cut))
-        eff_arr, err_arr = binomial_eff_err(np.array([k_pass]), np.array([n_base]))
+        k_pass, k_pass_w2 = mc_weights.sum_in_mask(px, pass_cut, w_pass)
+
+        eff_arr, err_arr = binomial_eff_err(*mc_weights.binomial_inputs(
+            np.array([k_pass]), np.array([n_base]), np.array([n_base_w2])))
         eff = float(eff_arr[0]) if np.isfinite(eff_arr[0]) else 0.0
         err = float(err_arr[0]) if np.isfinite(err_arr[0]) else 0.0
         return eff, err, k_pass, n_base
@@ -1351,7 +1745,7 @@ def generate_per_era_efficiency_csv(per_era_data, output_mc, trig_vars_2d, trigg
     print(f"Saved per-era efficiency error  to: {err_path}")
 
 
-def generate_per_trigger_efficiency_csv(output_data, output_mc, trig_vars_2d, triggers, save_dir=None, year='2022', pt_min=450, pt_max=1000, msd_min=0, msd_max=300):
+def generate_per_trigger_efficiency_csv(output_data, output_mc, trig_vars_2d, triggers, save_dir=None, year='2022', pt_min=450, pt_max=PT_MAX_AN, msd_min=0, msd_max=300):
     """
     Generate CSV files with per-trigger efficiencies for data and MC.
     Applies kinematic cuts (pT >= pt_min GeV) for efficiency calculation as per AN methodology.
@@ -1364,7 +1758,7 @@ def generate_per_trigger_efficiency_csv(output_data, output_mc, trig_vars_2d, tr
     - save_dir: str, optional - Directory to save CSV files
     - year: str - Year/period label
     - pt_min: float - Minimum pT for efficiency calculation (default 450 GeV)
-    - pt_max: float - Maximum pT for efficiency calculation (default 1000 GeV)
+    - pt_max: float - Maximum pT for efficiency calculation (default PT_MAX_AN)
     - msd_min: float - Minimum mSD for efficiency calculation (default 0 GeV)
     - msd_max: float - Maximum mSD for efficiency calculation (default 300 GeV)
     """
@@ -1381,10 +1775,18 @@ def generate_per_trigger_efficiency_csv(output_data, output_mc, trig_vars_2d, tr
         return
 
     # Get baseline data for data and MC
-    baseline_x_data = np.array(output_data['Baseline'][var_name]['x'])  # mSD
-    baseline_y_data = np.array(output_data['Baseline'][var_name]['y'])  # pT
-    baseline_x_mc = np.array(output_mc['Baseline'][var_name]['x'])
-    baseline_y_mc = np.array(output_mc['Baseline'][var_name]['y'])
+    base_leaf_data = output_data['Baseline'][var_name]
+    base_leaf_mc = output_mc['Baseline'][var_name]
+    baseline_x_data = np.array(base_leaf_data['x'])  # mSD
+    baseline_y_data = np.array(base_leaf_data['y'])  # pT
+    baseline_x_mc = np.array(base_leaf_mc['x'])
+    baseline_y_mc = np.array(base_leaf_mc['y'])
+
+    # Per-event weights when the MC came from a weighted (xsec/sumw) merge --
+    # e.g. the stitched QCD MuEnriched pT bins. None otherwise, in which case
+    # every sum below is an ordinary event count exactly as before.
+    w_base_data = mc_weights.den_weights(base_leaf_data, baseline_x_data)
+    w_base_mc = mc_weights.den_weights(base_leaf_mc, baseline_x_mc)
 
     # Apply kinematic cuts for efficiency calculation (pT >= pt_min, mSD range)
     baseline_cut_data = (baseline_y_data >= pt_min) & (baseline_y_data < pt_max) & \
@@ -1392,13 +1794,16 @@ def generate_per_trigger_efficiency_csv(output_data, output_mc, trig_vars_2d, tr
     baseline_cut_mc = (baseline_y_mc >= pt_min) & (baseline_y_mc < pt_max) & \
                       (baseline_x_mc >= msd_min) & (baseline_x_mc < msd_max)
 
-    n_baseline_data = np.sum(baseline_cut_data)
-    n_baseline_mc = np.sum(baseline_cut_mc)
+    n_baseline_data, sw2_baseline_data = mc_weights.sum_in_mask(
+        baseline_x_data, baseline_cut_data, w_base_data)
+    n_baseline_mc, sw2_baseline_mc = mc_weights.sum_in_mask(
+        baseline_x_mc, baseline_cut_mc, w_base_mc)
 
     print(f"\n{'='*60}")
     print(f"Per-Trigger Efficiency Calculation for {year}")
     print(f"Kinematic region: {pt_min} ≤ pT < {pt_max} GeV, {msd_min} ≤ mSD < {msd_max} GeV")
-    print(f"Baseline events - Data: {n_baseline_data}, MC: {n_baseline_mc}")
+    print(f"Baseline events - Data: {n_baseline_data:.1f}, MC: {n_baseline_mc:.1f} "
+          f"({mc_weights.describe(output_mc)})")
     print(f"{'='*60}\n")
 
     # Prepare CSV data
@@ -1407,22 +1812,34 @@ def generate_per_trigger_efficiency_csv(output_data, output_mc, trig_vars_2d, tr
                      'MC_Efficiency', 'MC_Eff_Err', 'MC_Pass', 'MC_Total',
                      'Scale_Factor', 'Scale_Factor_Err'])
 
-    def _row(label, k_d, n_d, k_m, n_m):
-        eff_d_arr, err_d_arr = binomial_eff_err(np.array([k_d]), np.array([n_d]))
-        eff_m_arr, err_m_arr = binomial_eff_err(np.array([k_m]), np.array([n_m]))
+    def _row(label, k_d, n_d, k_m, n_m, w2=None):
+        """One CSV row. k/n are sums of weights (== counts when unweighted).
+
+        `w2` is the matching (k_d, n_d, k_m, n_m) sum-of-squared-weights tuple.
+        Efficiencies come from the sums of weights; uncertainties come from the
+        effective entry count behind each *denominator* (the numerator is a
+        subset of it, so the binomial error is set by n_eff and eff). With unit
+        weights this reduces to the raw counts and results are unchanged.
+        """
+        _, n_d2, _, n_m2 = w2 if w2 is not None else (k_d, n_d, k_m, n_m)
+        k_d_b, n_d_b = mc_weights.binomial_inputs(
+            np.array([k_d]), np.array([n_d]), np.array([n_d2]))
+        k_m_b, n_m_b = mc_weights.binomial_inputs(
+            np.array([k_m]), np.array([n_m]), np.array([n_m2]))
+        eff_d_arr, err_d_arr = binomial_eff_err(k_d_b, n_d_b)
+        eff_m_arr, err_m_arr = binomial_eff_err(k_m_b, n_m_b)
         eff_d = float(eff_d_arr[0]) if np.isfinite(eff_d_arr[0]) else 0.0
         eff_m = float(eff_m_arr[0]) if np.isfinite(eff_m_arr[0]) else 0.0
         err_d = float(err_d_arr[0]) if np.isfinite(err_d_arr[0]) else 0.0
         err_m = float(err_m_arr[0]) if np.isfinite(err_m_arr[0]) else 0.0
-        _, sf_err_arr = sf_err_from_counts(np.array([k_d]), np.array([n_d]),
-                                           np.array([k_m]), np.array([n_m]))
+        _, sf_err_arr = sf_err_from_counts(k_d_b, n_d_b, k_m_b, n_m_b)
         sf = eff_d / eff_m if eff_m > 0 else 1.0
         sf_err = float(sf_err_arr[0]) if np.isfinite(sf_err_arr[0]) else 0.0
-        print(f"{label:60s} | Data: {eff_d:.2%} ± {err_d:.2%} ({k_d}/{n_d}) | "
-              f"MC: {eff_m:.2%} ± {err_m:.2%} ({k_m}/{n_m}) | SF: {sf:.4f} ± {sf_err:.4f}")
+        print(f"{label:60s} | Data: {eff_d:.2%} ± {err_d:.2%} ({k_d:.1f}/{n_d:.1f}) | "
+              f"MC: {eff_m:.2%} ± {err_m:.2%} ({k_m:.1f}/{n_m:.1f}) | SF: {sf:.4f} ± {sf_err:.4f}")
         return [label,
-                f"{eff_d:.4f}", f"{err_d:.4f}", f"{k_d}", f"{n_d}",
-                f"{eff_m:.4f}", f"{err_m:.4f}", f"{k_m}", f"{n_m}",
+                f"{eff_d:.4f}", f"{err_d:.4f}", f"{k_d:.4f}", f"{n_d:.4f}",
+                f"{eff_m:.4f}", f"{err_m:.4f}", f"{k_m:.4f}", f"{n_m:.4f}",
                 f"{sf:.4f}",   f"{sf_err:.4f}"]
 
     # Calculate efficiency for each trigger
@@ -1432,10 +1849,14 @@ def generate_per_trigger_efficiency_csv(output_data, output_mc, trig_vars_2d, tr
             print(f"Warning: Trigger {trigger} not found in data output")
             continue
 
-        pass_x_data = np.array(output_data['PerTrigger'][trigger][var_name]['pass_x'])
-        pass_y_data = np.array(output_data['PerTrigger'][trigger][var_name]['pass_y'])
-        pass_x_mc = np.array(output_mc['PerTrigger'][trigger][var_name]['pass_x'])
-        pass_y_mc = np.array(output_mc['PerTrigger'][trigger][var_name]['pass_y'])
+        num_leaf_data = output_data['PerTrigger'][trigger][var_name]
+        num_leaf_mc = output_mc['PerTrigger'][trigger][var_name]
+        pass_x_data = np.array(num_leaf_data['pass_x'])
+        pass_y_data = np.array(num_leaf_data['pass_y'])
+        pass_x_mc = np.array(num_leaf_mc['pass_x'])
+        pass_y_mc = np.array(num_leaf_mc['pass_y'])
+        w_pass_data = mc_weights.num_weights(num_leaf_data, pass_x_data)
+        w_pass_mc = mc_weights.num_weights(num_leaf_mc, pass_x_mc)
 
         # Apply kinematic cuts
         pass_cut_data = (pass_y_data >= pt_min) & (pass_y_data < pt_max) & \
@@ -1443,30 +1864,42 @@ def generate_per_trigger_efficiency_csv(output_data, output_mc, trig_vars_2d, tr
         pass_cut_mc = (pass_y_mc >= pt_min) & (pass_y_mc < pt_max) & \
                       (pass_x_mc >= msd_min) & (pass_x_mc < msd_max)
 
-        n_pass_data = int(np.sum(pass_cut_data))
-        n_pass_mc   = int(np.sum(pass_cut_mc))
+        n_pass_data, sw2_pass_data = mc_weights.sum_in_mask(
+            pass_x_data, pass_cut_data, w_pass_data)
+        n_pass_mc, sw2_pass_mc = mc_weights.sum_in_mask(
+            pass_x_mc, pass_cut_mc, w_pass_mc)
 
         csv_data.append(_row(trigger.replace('HLT_', ''),
                              n_pass_data, n_baseline_data,
-                             n_pass_mc,   n_baseline_mc))
+                             n_pass_mc,   n_baseline_mc,
+                             w2=(sw2_pass_data, sw2_baseline_data,
+                                 sw2_pass_mc,   sw2_baseline_mc)))
 
     # Calculate combined (OR) efficiency
-    pass_x_data = np.array(output_data['Numerator'][var_name]['pass_x'])
-    pass_y_data = np.array(output_data['Numerator'][var_name]['pass_y'])
-    pass_x_mc = np.array(output_mc['Numerator'][var_name]['pass_x'])
-    pass_y_mc = np.array(output_mc['Numerator'][var_name]['pass_y'])
+    num_leaf_data = output_data['Numerator'][var_name]
+    num_leaf_mc = output_mc['Numerator'][var_name]
+    pass_x_data = np.array(num_leaf_data['pass_x'])
+    pass_y_data = np.array(num_leaf_data['pass_y'])
+    pass_x_mc = np.array(num_leaf_mc['pass_x'])
+    pass_y_mc = np.array(num_leaf_mc['pass_y'])
+    w_pass_data = mc_weights.num_weights(num_leaf_data, pass_x_data)
+    w_pass_mc = mc_weights.num_weights(num_leaf_mc, pass_x_mc)
 
     pass_cut_data = (pass_y_data >= pt_min) & (pass_y_data < pt_max) & \
                     (pass_x_data >= msd_min) & (pass_x_data < msd_max)
     pass_cut_mc = (pass_y_mc >= pt_min) & (pass_y_mc < pt_max) & \
                   (pass_x_mc >= msd_min) & (pass_x_mc < msd_max)
 
-    n_pass_data = int(np.sum(pass_cut_data))
-    n_pass_mc   = int(np.sum(pass_cut_mc))
+    n_pass_data, sw2_pass_data = mc_weights.sum_in_mask(
+        pass_x_data, pass_cut_data, w_pass_data)
+    n_pass_mc, sw2_pass_mc = mc_weights.sum_in_mask(
+        pass_x_mc, pass_cut_mc, w_pass_mc)
 
     csv_data.append(_row('Combined (OR)',
                          n_pass_data, n_baseline_data,
-                         n_pass_mc,   n_baseline_mc))
+                         n_pass_mc,   n_baseline_mc,
+                         w2=(sw2_pass_data, sw2_baseline_data,
+                             sw2_pass_mc,   sw2_baseline_mc)))
 
     # Write CSV file
     csv_filename = os.path.join(save_dir, f"per_trigger_efficiency_{year}.csv")
@@ -1539,7 +1972,77 @@ if __name__ == "__main__":
                              "--mc-keys-filter sub-jobs of the same year/region/mc don't clobber each "
                              "other. Example: '_PT_300to470'. Empty string (default) leaves names "
                              "unchanged for backwards compatibility.")
+    parser.add_argument('--muon-keys-filter', default=None,
+                        help="Optional regex applied to muon_keys_by_period[year] to restrict "
+                             "the data side to a subset of eras. Diagnostic use only (e.g. probe "
+                             "one problematic era at a time). Example: '^Muon0_Run2024F$'.")
+    parser.add_argument('--infiles-dir', default='infiles',
+                        help="Directory holding <year>/<year>_<dataset>.json input lists. "
+                             "'infiles_v14' = the analysis's private NanoAODv14 PFNano (GloParT) "
+                             "for 2022-2023, built by make_v14_infiles.py.")
+    parser.add_argument('--muon-file-slice', default=None,
+                        help="Optional 'START:END' Python-style slice applied to the file list "
+                             "of each surviving muon key AFTER --muon-keys-filter. Diagnostic use "
+                             "for bisecting a bad file. Examples: '0:300', '300:', ':100'.")
+    parser.add_argument('--executor', choices=['futures', 'iterative'], default='futures',
+                        help="coffea Runner executor. 'futures' (default) uses FuturesExecutor "
+                             "with --workers workers; 'iterative' uses IterativeExecutor (serial, "
+                             "single-threaded, different code path — useful when FuturesExecutor "
+                             "is suspected to fail at scale).")
+    parser.add_argument('--strict-preprocessing', action='store_true',
+                        help="Set skipbadfiles=False in the coffea Runner so file-open exceptions "
+                             "propagate with full tracebacks instead of being silently swallowed. "
+                             "Diagnostic use only — one bad file will crash the whole job.")
+    parser.add_argument('--mc-file-slice', default=None,
+                        help="Optional 'START:END' Python-style slice applied to the MC dataset "
+                             "file list (ttbar / QCD). Batch fan-out: keeps per-job file count low "
+                             "so transient per-chunk xrootd failures don't accumulate to an empty "
+                             "result. Example: '0:100'.")
+    parser.add_argument('--muon-pt-min', type=float, default=25.0,
+                        help="Offline reference-muon pT threshold [GeV]. 25 is the legacy "
+                             "value (on the IsoMu24 turn-on); 55 sits above the Mu50 plateau.")
+    parser.add_argument('--ttbar-tight', action='store_true',
+                        help="Tight ttbar selection of the isolated-muon region: extra-lepton "
+                             "veto + a medium b-tagged AK4 jet away from the candidate and the "
+                             "muon (TTBAR_TIGHT_BTAG). Raises the ttbar purity to ~0.9 (all top).")
+    parser.add_argument('--require-complete', action='store_true',
+                        help="Count the entries of every input file first (with open retries) and "
+                             "exit non-zero if the run processed fewer: skipbadfiles and "
+                             "recoverable chunks otherwise drop files/chunks silently.")
+    parser.add_argument('--muon-iso', choices=['iso', 'anti'], default='iso',
+                        help="'iso' (nominal): isolated reference muon, mostly-top region. "
+                             "'anti': non-isolated muon + isolated-muon veto + reference OR "
+                             "without IsoMu24, a QCD-enriched region orthogonal to the nominal.")
+    parser.add_argument('--baseline-pt-min', type=float, default=450.0,
+                        help="Candidate-jet pT floor for the SF baseline selection "
+                             "(default 450, the analysis plateau cut). Lower it (e.g. 300) "
+                             "to store events further down the turn-on; the SF at any "
+                             "higher threshold is then recoverable in post-processing "
+                             "via --pt-min. Used for the pT-threshold systematic study.")
+    parser.add_argument('--process-only', choices=['mc', 'data', 'both'], default='both',
+                        help="Restrict a job to one side of the SF. 'mc' processes only the MC "
+                             "denominator and saves its coffea (no SF/CSV/plots); 'data' processes "
+                             "only the muon data eras and saves per-era coffea; 'both' (default) is "
+                             "the full in-process SF. Batch fan-out submits many 'mc' and 'data' "
+                             "jobs, then a merge step combines them.")
+    parser.add_argument('--no-lumimask', action='store_true',
+                        help="Do NOT apply the golden-JSON certification to data. "
+                             "Only for reproducing pre-fix results; uncertified "
+                             "lumisections can contain fake jets that fire no trigger.")
+    parser.add_argument('--extra-triggers', default='',
+                        help="Comma-separated candidate HLT paths to STUDY without changing "
+                             "the nominal OR. They get their own per-trigger efficiencies plus "
+                             "an 'AugmentedNumerator' (nominal OR | candidates), so the marginal "
+                             "gain of each candidate is measurable while 'Numerator' -- and hence "
+                             "the SF definition -- stays exactly as in the nominal production. "
+                             "Used to decide whether extra legs are needed at a lowered pT cut.")
     args = parser.parse_args()
+    INFILES_DIR = args.infiles_dir
+
+    extra_triggers = [t.strip() for t in args.extra_triggers.split(',') if t.strip()]
+    if extra_triggers:
+        print(f"[extra-triggers] studying {len(extra_triggers)} candidate path(s) "
+              f"(kept out of the nominal OR): {extra_triggers}")
 
     year = args.year
     test_mode = args.test
@@ -1595,12 +2098,17 @@ if __name__ == "__main__":
         '2024': [
             # NB: 2024 has separate Muon0 and Muon1 PDs (like 2023). The coworker's
             # original JSON mashed both into the Muon0_* keys; we split them out
-            # on 2026-06-03 to match the 2022/2023 pipeline. No Muon1_Run2024H
-            # because that era's NanoAOD only carries Muon0 PD.
+            # on 2026-06-03 to match the 2022/2023 pipeline.
+            # 2026-09-30: added Muon1_Run2024H (/Muon1/Run2024H-MINIv6NANOv15-v2,
+            # the other half of the stream split -- same runs and event count as
+            # Muon0 H; the old note that H only had Muon0 was wrong) and the
+            # late-2024I processing MINIv6NANOv15_v2 (runs 386694-386951,
+            # 5.54 fb^-1), which the original lists missed for both streams.
             "Muon0_Run2024C", "Muon0_Run2024D", "Muon0_Run2024E",
             "Muon0_Run2024F", "Muon0_Run2024G", "Muon0_Run2024H", "Muon0_Run2024I",
             "Muon1_Run2024C", "Muon1_Run2024D", "Muon1_Run2024E",
             "Muon1_Run2024F", "Muon1_Run2024G", "Muon1_Run2024I",
+            "Muon1_Run2024H", "Muon0_Run2024I_v2", "Muon1_Run2024I_v2",
         ],
     }
 
@@ -1614,7 +2122,7 @@ if __name__ == "__main__":
         if mc_sample == 'ttbar':
             return 'ttbar', "TTtoLNu2Q"
         if mc_sample == 'qcd_muenriched':
-            qcd_json_path = os.path.join(f'infiles/{year}', f"{year}_QCD_MuEnriched.json")
+            qcd_json_path = os.path.join(INFILES_DIR, year, f"{year}_QCD_MuEnriched.json")
             if not os.path.exists(qcd_json_path):
                 raise FileNotFoundError(
                     f"--mc-sample qcd_muenriched needs {qcd_json_path}; "
@@ -1650,12 +2158,32 @@ if __name__ == "__main__":
     else:
         txbb_regions = [args.txbb_region]
 
+    # Optionally restrict the data-side era set (diagnostic use).
+    _all_muon_keys = muon_keys_by_period[year]
+    if args.muon_keys_filter:
+        import re as _re
+        _pat = _re.compile(args.muon_keys_filter)
+        _kept = [k for k in _all_muon_keys if _pat.search(k)]
+        if not _kept:
+            raise ValueError(
+                f"--muon-keys-filter {args.muon_keys_filter!r} matched none of {_all_muon_keys}"
+            )
+        print(f"--muon-keys-filter kept {len(_kept)} / {len(_all_muon_keys)} eras: {_kept}")
+        _all_muon_keys = _kept
+
     for mc_sample in mc_samples:
       mc_dataset_type, mc_file_key = _resolve_mc_source(mc_sample)
       prod_modes_map = {
           mc_dataset_type: mc_file_key,
-          'MuonData':      muon_keys_by_period[year],
+          'MuonData':      _all_muon_keys,
       }
+      # Batch fan-out: --process-only restricts the job to one side of the SF.
+      if args.process_only == 'mc':
+          prod_modes_map = {mc_dataset_type: mc_file_key}
+          print(f"--process-only mc: processing only {mc_dataset_type} (no data side)")
+      elif args.process_only == 'data':
+          prod_modes_map = {'MuonData': _all_muon_keys}
+          print("--process-only data: processing only MuonData (no MC side)")
       print(f"\n{'#'*60}")
       print(f"# MC denominator: {mc_sample} ({mc_dataset_type})")
       print(f"{'#'*60}")
@@ -1674,7 +2202,7 @@ if __name__ == "__main__":
         era_lookup = {}
 
         for dataset_type, file_key in prod_modes_map.items():
-            json_path = os.path.join(f'infiles/{year}', f"{year}_{dataset_type}.json")
+            json_path = os.path.join(INFILES_DIR, year, f"{year}_{dataset_type}.json")
             print(f"Reading: {json_path} (key: {file_key})")
 
             if not os.path.exists(json_path):
@@ -1690,16 +2218,21 @@ if __name__ == "__main__":
             # *sub-lists* so test-mode truncation can round-robin across them
             # and avoid biasing toward the first source key (e.g. lowest pT bin).
             split_by_era = (dataset_type == 'MuonData')
+            # Known-unreadable inputs are removed before anything else sees them:
+            # a single corrupt basket raises inside the processor and, with the
+            # sequential executor, takes down every remaining file in the job.
+            bad_basenames = load_bad_files(year)
             era_to_sublists = {}  # era_label -> list of file lists (one per source key)
             if isinstance(file_key, list):
                 for k in file_key:
-                    s = data.get(k, [])
+                    s = drop_bad_files(data.get(k, []), bad_basenames, label=k)
                     era = _era_from_key(k) if split_by_era else file_key[0]
                     era_to_sublists.setdefault(era, []).append(s)
                     print(f"  + {k}: {len(s)} files (era={era})")
             else:
                 era = _era_from_key(file_key) if split_by_era else dataset_type
-                era_to_sublists = {era: [list(data.get(file_key, []))]}
+                era_to_sublists = {era: [drop_bad_files(
+                    list(data.get(file_key, [])), bad_basenames, label=str(file_key))]}
 
             for era, sublists in era_to_sublists.items():
                 if quick_test_mode:
@@ -1718,6 +2251,26 @@ if __name__ == "__main__":
                     era_lookup[dataset_key] = era
                 else:
                     dataset_key = f"{dataset_type}_{year}"
+                # --muon-file-slice: restrict a MuonData key's file list to a
+                # Python-style slice (batch fan-out on the data side).
+                if args.muon_file_slice and dataset_type == 'MuonData':
+                    _sp = args.muon_file_slice.split(':')
+                    _start = int(_sp[0]) if _sp[0] else None
+                    _stop = int(_sp[1]) if len(_sp) > 1 and _sp[1] else None
+                    _before = len(samples)
+                    samples = samples[slice(_start, _stop)]
+                    print(f"--muon-file-slice {args.muon_file_slice!r} applied "
+                          f"to '{dataset_key}': kept {len(samples)} of {_before} files")
+                # --mc-file-slice: same, for the MC dataset (batch fan-out on the
+                # MC side). dataset_type is the MC key (ttbar / QCD_MuEnriched).
+                if args.mc_file_slice and dataset_type != 'MuonData':
+                    _sp = args.mc_file_slice.split(':')
+                    _start = int(_sp[0]) if _sp[0] else None
+                    _stop = int(_sp[1]) if len(_sp) > 1 and _sp[1] else None
+                    _before = len(samples)
+                    samples = samples[slice(_start, _stop)]
+                    print(f"--mc-file-slice {args.mc_file_slice!r} applied "
+                          f"to '{dataset_key}': kept {len(samples)} of {_before} files")
                 fileset[dataset_key] = samples
                 print(f"Loaded {len(samples)} files for dataset '{dataset_key}'")
 
@@ -1734,7 +2287,9 @@ if __name__ == "__main__":
         # 30-pt SF gap). Soft warning: we don't kill the job, since transient xrootd
         # failures at startup shouldn't be fatal, but every missing branch is logged
         # loudly so a grep -E "TRIGGER-MISSING|TRIGGER-OK" in the .out catches it.
-        _expected_trigs = list(trigger_dict_periods.get(year, [])) + list(muon_triggers.get(year, []))
+        _expected_trigs = (list(trigger_dict_periods.get(year, []))
+                           + list(extra_triggers)
+                           + list(muon_triggers.get(year, [])))
         for _ds_key, _files in fileset.items():
             if not _files:
                 continue
@@ -1762,13 +2317,19 @@ if __name__ == "__main__":
         # accumulator (or None if everything failed). Use --no-recoverable for a
         # debug run that lets the underlying chunk exception propagate so we can
         # actually see why chunks are dying.
-        iterative_run = processor.Runner(
-            executor=processor.FuturesExecutor(
+        if args.executor == 'iterative':
+            _executor = processor.IterativeExecutor(
+                compression=None,
+            )
+        else:
+            _executor = processor.FuturesExecutor(
                 compression=None, workers=workers,
                 recoverable=(not args.no_recoverable),
-            ),
+            )
+        iterative_run = processor.Runner(
+            executor=_executor,
             schema=NanoAODSchema,
-            skipbadfiles=True,
+            skipbadfiles=(not args.strict_preprocessing),
             savemetrics=True,
             chunksize=args.chunksize,
             maxchunks=runner_maxchunks,
@@ -1790,6 +2351,25 @@ if __name__ == "__main__":
 
                 print(f"\nRunning 2D SF processor for {dataset_key} [{txbb_region}]...")
                 temp_fileset = {dataset_key: fileset[dataset_key]}
+                def _make_processor():
+                    return ScaleFactor2DProcessor(
+                        year, trig_vars_2d,
+                        baseline_key=prod_mode,
+                        txbb_region=txbb_region,
+                        use_jetid_correction=use_jetid_correction,
+                        baseline_pt_min=args.baseline_pt_min,
+                        muon_pt_min=args.muon_pt_min,
+                        muon_iso=args.muon_iso,
+                        ttbar_tight=args.ttbar_tight,
+                        extra_triggers=extra_triggers,
+                        apply_lumimask=not args.no_lumimask,
+                    )
+                if args.require_complete:
+                    out = run_complete(iterative_run, dataset_key, fileset[dataset_key],
+                                       _make_processor, txbb_region)
+                    if out is not None:
+                        outputs[dataset_key] = out
+                    continue
 
                 # Guard against the coffea executor returning None when *all*
                 # files fail metadata fetch (e.g. xrootd timeouts). Without this
@@ -1803,7 +2383,13 @@ if __name__ == "__main__":
                             year, trig_vars_2d,
                             baseline_key=prod_mode,
                             txbb_region=txbb_region,
-                            use_jetid_correction=use_jetid_correction
+                            use_jetid_correction=use_jetid_correction,
+                            baseline_pt_min=args.baseline_pt_min,
+                            muon_pt_min=args.muon_pt_min,
+                            muon_iso=args.muon_iso,
+                            ttbar_tight=args.ttbar_tight,
+                            extra_triggers=extra_triggers,
+                            apply_lumimask=not args.no_lumimask,
                         ),
                     )
                 except Exception as exc:
@@ -1818,6 +2404,35 @@ if __name__ == "__main__":
 
             data_keys = [k for k in outputs.keys() if 'Muon' in k]
             mc_key    = next((k for k in outputs.keys() if k.startswith(mc_dataset_type)), None)
+
+            mc_suffix = getattr(args, 'mc_output_suffix', '') or ''
+
+            # Batch fan-out: --process-only saves just one side's coffea and skips
+            # the SF/plots/CSV (which need both). A later merge step combines the
+            # per-batch coffea files across the fan-out.
+            if args.process_only == 'mc':
+                if mc_key is None:
+                    print("  --process-only mc: no MC output produced this region. Skipping.")
+                    continue
+                p = os.path.join(output_base_dir, f"sf_2d_{year}_{prod_mode}_{txbb_region}_{mc_sample}{mc_suffix}_mc.coffea")
+                os.makedirs(os.path.dirname(p), exist_ok=True)
+                util.save(outputs[mc_key], p)
+                print(f"Saved MC output   to {p}")
+                continue
+            if args.process_only == 'data':
+                if not data_keys:
+                    print("  --process-only data: no data output produced this region. Skipping.")
+                    continue
+                _per_era = {era_lookup.get(k, 'data'): outputs[k] for k in data_keys}
+                _merged = merge_data_outputs(_per_era) if len(_per_era) > 1 else next(iter(_per_era.values()))
+                p_data = os.path.join(output_base_dir, f"sf_2d_{year}_{prod_mode}_{txbb_region}_{mc_sample}{mc_suffix}_data.coffea")
+                p_era  = os.path.join(output_base_dir, f"sf_2d_{year}_{prod_mode}_{txbb_region}_{mc_sample}{mc_suffix}_per_era.coffea")
+                os.makedirs(os.path.dirname(p_data), exist_ok=True)
+                util.save(_merged, p_data)
+                util.save(_per_era, p_era)
+                print(f"Saved data output to {p_data}")
+                print(f"Saved per-era coffea to {p_era}")
+                continue
 
             if not data_keys or mc_key is None:
                 print("Error: Missing data or MC output. Skipping plots.")

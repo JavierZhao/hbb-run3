@@ -1,0 +1,21 @@
+# anti reference-trigger records, v14 QCD mu-enriched MC (lzygala 25v2, one CRAB task per sample), candidate pT > 300 (2026-10-25)
+universe               = vanilla
+Executable             = shell
+should_transfer_files  = YES
+when_to_transfer_output= ON_EXIT
+transfer_input_files   = shell, run_ref_trigger_study.sh, ref_trigger_study.py, scale_factor_2d.py, mc_weights.py, qcd_muenriched_xsecs.py, bad_files.json, corrections.py, infiles, infiles_v14, data
+stream_output = True
+stream_error  = True
+on_exit_remove   = (ExitBySignal == False) && (ExitCode == 0)
+max_retries      = 3
+periodic_hold    = (JobStatus == 2) && ((time() - EnteredCurrentStatus) > 8*3600)
+periodic_release = ((HoldReasonCode == 3) || (HoldReasonCode == 12) || (HoldReasonCode == 13)) && (NumJobStarts < 6)
+transfer_output_files  = output_rts
+transfer_output_remaps = "output_rts=ref_trig_study_anti_pt300_v14/$(YEAR)"
+request_memory         = 8 GB
+request_cpus           = 4
+Output                 = ref_trig_study_anti_pt300_v14/logs/$(YEAR)_$(OUTNAME).out
+Error                  = ref_trig_study_anti_pt300_v14/logs/$(YEAR)_$(OUTNAME).err
+Log                    = ref_trig_study_anti_pt300_v14/logs/$(YEAR)_$(OUTNAME).log
+Arguments              = coffeateam/coffea-dask-almalinux8:2025.10.2-py3.10 bash run_ref_trigger_study.sh $(YEAR) $(SAMPLE) $(KEYS) $(SLICE) $(OUTNAME) anti 300 infiles_v14
+queue YEAR, SAMPLE, KEYS, SLICE, OUTNAME from ref_trigger_study_jobs_anti_pt300_v14_qcd.txt

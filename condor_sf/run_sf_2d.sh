@@ -23,6 +23,24 @@ while [[ $# -gt 0 ]]; do
     --workers) EXTRA_FLAGS="${EXTRA_FLAGS} --workers $2"; shift 2 ;;
     --mc-keys-filter) EXTRA_FLAGS="${EXTRA_FLAGS} --mc-keys-filter $2"; shift 2 ;;
     --mc-output-suffix) EXTRA_FLAGS="${EXTRA_FLAGS} --mc-output-suffix $2"; shift 2 ;;
+    --muon-keys-filter) EXTRA_FLAGS="${EXTRA_FLAGS} --muon-keys-filter $2"; shift 2 ;;
+    --quick-files-per-dataset) EXTRA_FLAGS="${EXTRA_FLAGS} --quick-files-per-dataset $2"; shift 2 ;;
+    --quick-workers) EXTRA_FLAGS="${EXTRA_FLAGS} --quick-workers $2"; shift 2 ;;
+    --quick-maxchunks) EXTRA_FLAGS="${EXTRA_FLAGS} --quick-maxchunks $2"; shift 2 ;;
+    --chunksize) EXTRA_FLAGS="${EXTRA_FLAGS} --chunksize $2"; shift 2 ;;
+    --muon-file-slice) EXTRA_FLAGS="${EXTRA_FLAGS} --muon-file-slice $2"; shift 2 ;;
+    --executor) EXTRA_FLAGS="${EXTRA_FLAGS} --executor $2"; shift 2 ;;
+    --disable-jetid-correction) EXTRA_FLAGS="${EXTRA_FLAGS} --disable-jetid-correction"; shift ;;
+    --strict-preprocessing) EXTRA_FLAGS="${EXTRA_FLAGS} --strict-preprocessing"; shift ;;
+    --mc-file-slice) EXTRA_FLAGS="${EXTRA_FLAGS} --mc-file-slice $2"; shift 2 ;;
+    --process-only) EXTRA_FLAGS="${EXTRA_FLAGS} --process-only $2"; shift 2 ;;
+    --baseline-pt-min) EXTRA_FLAGS="${EXTRA_FLAGS} --baseline-pt-min $2"; shift 2 ;;
+    --muon-pt-min) EXTRA_FLAGS="${EXTRA_FLAGS} --muon-pt-min $2"; shift 2 ;;
+    --muon-iso) EXTRA_FLAGS="${EXTRA_FLAGS} --muon-iso $2"; shift 2 ;;
+    --extra-triggers) EXTRA_FLAGS="${EXTRA_FLAGS} --extra-triggers $2"; shift 2 ;;
+    --infiles-dir) EXTRA_FLAGS="${EXTRA_FLAGS} --infiles-dir $2"; shift 2 ;;
+    --ttbar-tight) EXTRA_FLAGS="${EXTRA_FLAGS} --ttbar-tight"; shift ;;
+    --require-complete) EXTRA_FLAGS="${EXTRA_FLAGS} --require-complete"; shift ;;
     -p|--python) PYTHON_BIN="$2"; shift 2 ;;
     -h|--help)
       echo "Usage: $0 [-y|--year 2022] [--test] [--mc-sample ttbar|qcd_muenriched] [--txbb-region all|fail|pass_bb|pass_cc] [-p|--python python3]"
@@ -89,3 +107,6 @@ elif ! ${_is_full_scope}; then
 fi
 
 echo ">>> Done. Processed both VBF and ggF production modes for data and MC."
+# propagate python's status so condor (on_exit_remove: ExitCode == 0) retries
+# failed jobs instead of counting them as done
+exit "${PYRC}"

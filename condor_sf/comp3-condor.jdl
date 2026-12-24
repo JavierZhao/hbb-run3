@@ -1,0 +1,19 @@
+# Composition of the nominal (iso) and QCD-enriched (anti-iso) muon regions,
+# 2022 / 2022EE / 2023 / 2023BPix MC + ~20% data (specs: make_comp_specs.py)
+#   condor_submit comp3-condor.jdl     # one job per line of comp3_specs/jobs.txt
+universe               = vanilla
+Executable             = shell
+should_transfer_files  = YES
+when_to_transfer_output= ON_EXIT
+transfer_input_files   = shell, composition_cr.py, scale_factor_2d.py, mc_weights.py, qcd_muenriched_xsecs.py, corrections.py, bad_files.json, data, comp3_specs/$(year)/$(tag).json
+x509userproxy          = /uscms/home/zzhao2/x509up_u25132
+on_exit_remove         = (ExitBySignal == False) && (ExitCode == 0)
+max_retries            = 2
+transfer_output_files  = $(tag).json
+transfer_output_remaps = "$(tag).json=comp3_out/$(year)/$(tag).json"
+request_memory         = 6 GB
+Output                 = comp3_logs/$(year)/$(tag).out
+Error                  = comp3_logs/$(year)/$(tag).err
+Log                    = comp3_logs/$(year)/$(tag).log
+Arguments              = coffeateam/coffea-dask-almalinux8:2025.10.2-py3.10 python3 composition_cr.py --year $(year) --spec $(tag).json --out $(tag).json
+queue year, tag from comp3_specs/jobs.txt

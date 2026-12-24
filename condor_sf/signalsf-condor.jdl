@@ -1,0 +1,21 @@
+# JDL: apply trigger SF to signal MC + pT-threshold scan on signal.
+universe                = vanilla
+Executable              = shell
+should_transfer_files   = YES
+when_to_transfer_output = ON_EXIT
+transfer_input_files    = shell, signal_sf_and_ptscan.py, apply_sf_closure.py, scale_factor_2d.py, mc_weights.py, qcd_muenriched_xsecs.py, bad_files.json, plot_style.py, corrections.py, sf_2d_$(YEAR)/output, signal_eff_$(YEAR)/figures_signal_eff_ptlow/$(YEAR), data
+stream_output           = True
+stream_error            = True
+on_exit_remove          = (ExitBySignal == False) && (ExitCode == 0)
+max_retries             = 1
+request_memory          = 8 GB
+
+transfer_output_files   = figures_signal_sf
+transfer_output_remaps  = "figures_signal_sf=figures_signal_sf_$(YEAR)"
+
+Output                  = sf_2d_$(YEAR)/sigsf_$(Cluster)_$(Process).out
+Error                   = sf_2d_$(YEAR)/sigsf_$(Cluster)_$(Process).err
+Log                     = sf_2d_$(YEAR)/sigsf_$(Cluster)_$(Process).log
+
+Arguments               = coffeateam/coffea-dask-almalinux8:2025.10.2-py3.10 python3 signal_sf_and_ptscan.py --year $(YEAR) --sig-dir $(YEAR) --sf-dir output --mc-sample $(MC_SAMPLE:ttbar) $(SF_SUFFIX_FLAG:) $(SF_EDGES_FLAG:) --outdir figures_signal_sf
+Queue 1

@@ -1,0 +1,656 @@
+{
+ "2022EE 1000": {
+  "tasks": {
+   "260921_135036": {
+    "files": 303,
+    "nev": 45333749,
+    "nlumis": 43046,
+    "dup_within": 0
+   }
+  },
+  "union_lumis": 43046,
+  "das": [
+   [
+    "/QCD_PT-1000_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer22EEMiniAODv4-130X_mcRun3_2022_realistic_postEE_v6-v2/MINIAODSIM",
+    45333749,
+    43046
+   ]
+  ],
+  "chosen": "260921_135036"
+ },
+ "2022EE 120to170": {
+  "tasks": {
+   "260728_144339": {
+    "files": 358,
+    "nev": 71566281,
+    "nlumis": 71362,
+    "dup_within": 0
+   },
+   "260803_170434": {
+    "files": 154,
+    "nev": 71566281,
+    "nlumis": 71362,
+    "dup_within": 1
+   }
+  },
+  "union_lumis": 71362,
+  "overlap": 71362,
+  "only1": 0,
+  "only2": 0,
+  "das": [
+   [
+    "/QCD_PT-120to170_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer22EEMiniAODv4-130X_mcRun3_2022_realistic_postEE_v6-v2/MINIAODSIM",
+    71567256,
+    71362
+   ]
+  ],
+  "chosen": "260728_144339"
+ },
+ "2022EE 170to300": {
+  "tasks": {
+   "260728_144421": {
+    "files": 497,
+    "nev": 73133586,
+    "nlumis": 75316,
+    "dup_within": 0
+   },
+   "260803_170527": {
+    "files": 370,
+    "nev": 73591724,
+    "nlumis": 75316,
+    "dup_within": 472
+   }
+  },
+  "union_lumis": 75316,
+  "overlap": 75316,
+  "only1": 0,
+  "only2": 0,
+  "das": [
+   [
+    "/QCD_PT-170to300_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer22EEMiniAODv4-130X_mcRun3_2022_realistic_postEE_v6-v2/MINIAODSIM",
+    73133586,
+    75316
+   ]
+  ],
+  "chosen": "260728_144421"
+ },
+ "2022EE 300to470": {
+  "tasks": {
+   "260921_134847": {
+    "files": 370,
+    "nev": 103765161,
+    "nlumis": 103155,
+    "dup_within": 0
+   }
+  },
+  "union_lumis": 103155,
+  "das": [
+   [
+    "/QCD_PT-300to470_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer22EEMiniAODv4-130X_mcRun3_2022_realistic_postEE_v6-v2/MINIAODSIM",
+    103765161,
+    103155
+   ]
+  ],
+  "chosen": "260921_134847"
+ },
+ "2022EE 470to600": {
+  "tasks": {
+   "260921_134925": {
+    "files": 668,
+    "nev": 72420678,
+    "nlumis": 70268,
+    "dup_within": 0
+   }
+  },
+  "union_lumis": 70268,
+  "das": [
+   [
+    "/QCD_PT-470to600_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer22EEMiniAODv4-130X_mcRun3_2022_realistic_postEE_v6-v2/MINIAODSIM",
+    72202598,
+    70268
+   ]
+  ],
+  "chosen": "260921_134925"
+ },
+ "2022EE 600to800": {
+  "tasks": {
+   "260921_135000": {
+    "files": 292,
+    "nev": 72565100,
+    "nlumis": 70591,
+    "dup_within": 0
+   }
+  },
+  "union_lumis": 70591,
+  "das": [
+   [
+    "/QCD_PT-600to800_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer22EEMiniAODv4-130X_mcRun3_2022_realistic_postEE_v6-v2/MINIAODSIM",
+    72565100,
+    70591
+   ]
+  ],
+  "chosen": "260921_135000"
+ },
+ "2022EE 800to1000": {
+  "tasks": {
+   "260728_144658": {
+    "files": 1127,
+    "nev": 134671072,
+    "nlumis": 131360,
+    "dup_within": 3466
+   },
+   "260803_170756": {
+    "files": 700,
+    "nev": 131210179,
+    "nlumis": 131360,
+    "dup_within": 0
+   }
+  },
+  "union_lumis": 131360,
+  "overlap": 131360,
+  "only1": 0,
+  "only2": 0,
+  "das": [
+   [
+    "/QCD_PT-800to1000_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer22EEMiniAODv4-130X_mcRun3_2022_realistic_postEE_v6-v2/MINIAODSIM",
+    131210179,
+    131360
+   ]
+  ],
+  "chosen": "260803_170756"
+ },
+ "2022 1000": {
+  "tasks": {
+   "260728_143837": {
+    "files": 88,
+    "nev": 8428325,
+    "nlumis": 12726,
+    "dup_within": 0
+   },
+   "260803_164828": {
+    "files": 71,
+    "nev": 13705539,
+    "nlumis": 20697,
+    "dup_within": 0
+   }
+  },
+  "union_lumis": 20697,
+  "overlap": 12726,
+  "only1": 0,
+  "only2": 7971,
+  "das": [
+   [
+    "/QCD_PT-1000_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer22MiniAODv4-130X_mcRun3_2022_realistic_v5-v2/MINIAODSIM",
+    13705539,
+    20697
+   ]
+  ],
+  "chosen": "260803_164828"
+ },
+ "2022 120to170": {
+  "tasks": {
+   "260728_143421": {
+    "files": 43,
+    "nev": 18670083,
+    "nlumis": 18671,
+    "dup_within": 0
+   }
+  },
+  "union_lumis": 18671,
+  "das": [
+   [
+    "/QCD_PT-120to170_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer22MiniAODv4-130X_mcRun3_2022_realistic_v5-v2/MINIAODSIM",
+    18670083,
+    18671
+   ]
+  ],
+  "chosen": "260728_143421"
+ },
+ "2022 170to300": {
+  "tasks": {
+   "260921_134409": {
+    "files": 118,
+    "nev": 36810625,
+    "nlumis": 37225,
+    "dup_within": 0
+   }
+  },
+  "union_lumis": 37225,
+  "das": [
+   [
+    "/QCD_PT-170to300_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer22MiniAODv4-130X_mcRun3_2022_realistic_v5-v2/MINIAODSIM",
+    36810625,
+    37225
+   ]
+  ],
+  "chosen": "260921_134409"
+ },
+ "2022 300to470": {
+  "tasks": {
+   "260921_134446": {
+    "files": 227,
+    "nev": 30226277,
+    "nlumis": 29938,
+    "dup_within": 0
+   }
+  },
+  "union_lumis": 29938,
+  "das": [
+   [
+    "/QCD_PT-300to470_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer22MiniAODv4-130X_mcRun3_2022_realistic_v5-v2/MINIAODSIM",
+    30226277,
+    29938
+   ]
+  ],
+  "chosen": "260921_134446"
+ },
+ "2022 470to600": {
+  "tasks": {
+   "260921_134524": {
+    "files": 104,
+    "nev": 18567007,
+    "nlumis": 18570,
+    "dup_within": 0
+   }
+  },
+  "union_lumis": 18570,
+  "das": [
+   [
+    "/QCD_PT-470to600_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer22MiniAODv4-130X_mcRun3_2022_realistic_v5-v2/MINIAODSIM",
+    18567007,
+    18570
+   ]
+  ],
+  "chosen": "260921_134524"
+ },
+ "2022 600to800": {
+  "tasks": {
+   "260921_134559": {
+    "files": 106,
+    "nev": 19879274,
+    "nlumis": 19526,
+    "dup_within": 0
+   }
+  },
+  "union_lumis": 19526,
+  "das": [
+   [
+    "/QCD_PT-600to800_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer22MiniAODv4-130X_mcRun3_2022_realistic_v5-v2/MINIAODSIM",
+    19879274,
+    19526
+   ]
+  ],
+  "chosen": "260921_134559"
+ },
+ "2022 800to1000": {
+  "tasks": {
+   "260921_134635": {
+    "files": 213,
+    "nev": 39295469,
+    "nlumis": 39677,
+    "dup_within": 0
+   }
+  },
+  "union_lumis": 39677,
+  "das": [
+   [
+    "/QCD_PT-800to1000_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer22MiniAODv4-130X_mcRun3_2022_realistic_v5-v2/MINIAODSIM",
+    39295469,
+    39677
+   ]
+  ],
+  "chosen": "260921_134635"
+ },
+ "2023BPix 1000": {
+  "tasks": {
+   "260728_150422": {
+    "files": 330,
+    "nev": 15340005,
+    "nlumis": 14650,
+    "dup_within": 0
+   },
+   "260803_174310": {
+    "files": 89,
+    "nev": 15340005,
+    "nlumis": 14650,
+    "dup_within": 0
+   }
+  },
+  "union_lumis": 14650,
+  "overlap": 14650,
+  "only1": 0,
+  "only2": 0,
+  "das": [
+   [
+    "/QCD_PT-1000_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer23BPixMiniAODv4-130X_mcRun3_2023_realistic_postBPix_v2-v2/MINIAODSIM",
+    15340005,
+    14650
+   ]
+  ],
+  "chosen": "260728_150422"
+ },
+ "2023BPix 120to170": {
+  "tasks": {
+   "260728_150039": {
+    "files": 50,
+    "nev": 22380325,
+    "nlumis": 22429,
+    "dup_within": 0
+   }
+  },
+  "union_lumis": 22429,
+  "das": [
+   [
+    "/QCD_PT-120to170_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer23BPixMiniAODv4-130X_mcRun3_2023_realistic_postBPix_v2-v2/MINIAODSIM",
+    22380325,
+    22429
+   ],
+   [
+    "/QCD_PT-120to170_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer23BPixMiniAODv4-KeepRAW_130X_mcRun3_2023_realistic_postBPix_v2-v2/MINIAODSIM",
+    99923,
+    101
+   ]
+  ],
+  "chosen": "260728_150039"
+ },
+ "2023BPix 170to300": {
+  "tasks": {
+   "260728_150115": {
+    "files": 252,
+    "nev": 33567063,
+    "nlumis": 34102,
+    "dup_within": 310
+   },
+   "260803_174008": {
+    "files": 211,
+    "nev": 33263979,
+    "nlumis": 34102,
+    "dup_within": 0
+   }
+  },
+  "union_lumis": 34102,
+  "overlap": 34102,
+  "only1": 0,
+  "only2": 0,
+  "das": [
+   [
+    "/QCD_PT-170to300_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer23BPixMiniAODv4-130X_mcRun3_2023_realistic_postBPix_v2-v2/MINIAODSIM",
+    33263979,
+    34102
+   ]
+  ],
+  "chosen": "260803_174008"
+ },
+ "2023BPix 300to470": {
+  "tasks": {
+   "260728_150150": {
+    "files": 116,
+    "nev": 29730630,
+    "nlumis": 29555,
+    "dup_within": 0
+   },
+   "260803_174043": {
+    "files": 114,
+    "nev": 31598705,
+    "nlumis": 31412,
+    "dup_within": 0
+   }
+  },
+  "union_lumis": 31412,
+  "overlap": 29555,
+  "only1": 0,
+  "only2": 1857,
+  "das": [
+   [
+    "/QCD_PT-300to470_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer23BPixMiniAODv4-130X_mcRun3_2023_realistic_postBPix_v2-v2/MINIAODSIM",
+    31598705,
+    31412
+   ]
+  ],
+  "chosen": "260803_174043"
+ },
+ "2023BPix 470to600": {
+  "tasks": {
+   "260728_150225": {
+    "files": 297,
+    "nev": 22833444,
+    "nlumis": 22135,
+    "dup_within": 0
+   },
+   "260803_174120": {
+    "files": 144,
+    "nev": 22833444,
+    "nlumis": 22135,
+    "dup_within": 0
+   }
+  },
+  "union_lumis": 22135,
+  "overlap": 22135,
+  "only1": 0,
+  "only2": 0,
+  "das": [
+   [
+    "/QCD_PT-470to600_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer23BPixMiniAODv4-130X_mcRun3_2023_realistic_postBPix_v2-v2/MINIAODSIM",
+    22833444,
+    22135
+   ]
+  ],
+  "chosen": "260728_150225"
+ },
+ "2023BPix 600to800": {
+  "tasks": {
+   "260921_135253": {
+    "files": 306,
+    "nev": 22884302,
+    "nlumis": 22385,
+    "dup_within": 0
+   }
+  },
+  "union_lumis": 22385,
+  "das": [
+   [
+    "/QCD_PT-600to800_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer23BPixMiniAODv4-130X_mcRun3_2023_realistic_postBPix_v2-v2/MINIAODSIM",
+    22884302,
+    22385
+   ]
+  ],
+  "chosen": "260921_135253"
+ },
+ "2023BPix 800to1000": {
+  "tasks": {
+   "260921_135330": {
+    "files": 2437,
+    "nev": 40993368,
+    "nlumis": 41766,
+    "dup_within": 0
+   }
+  },
+  "union_lumis": 41766,
+  "das": [
+   [
+    "/QCD_PT-800to1000_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer23BPixMiniAODv4-130X_mcRun3_2023_realistic_postBPix_v2-v2/MINIAODSIM",
+    41072182,
+    41846
+   ]
+  ],
+  "chosen": "260921_135330"
+ },
+ "2023 1000": {
+  "tasks": {
+   "260728_145622": {
+    "files": 361,
+    "nev": 31521156,
+    "nlumis": 29188,
+    "dup_within": 0
+   },
+   "260803_172130": {
+    "files": 246,
+    "nev": 31521156,
+    "nlumis": 29188,
+    "dup_within": 0
+   }
+  },
+  "union_lumis": 29188,
+  "overlap": 29188,
+  "only1": 0,
+  "only2": 0,
+  "das": [
+   [
+    "/QCD_PT-1000_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer23MiniAODv4-130X_mcRun3_2023_realistic_v14-v2/MINIAODSIM",
+    31521156,
+    29188
+   ]
+  ],
+  "chosen": "260728_145622"
+ },
+ "2023 120to170": {
+  "tasks": {
+   "260728_145231": {
+    "files": 284,
+    "nev": 44313776,
+    "nlumis": 44590,
+    "dup_within": 0
+   },
+   "260803_171749": {
+    "files": 131,
+    "nev": 44453509,
+    "nlumis": 44731,
+    "dup_within": 0
+   }
+  },
+  "union_lumis": 44731,
+  "overlap": 44590,
+  "only1": 0,
+  "only2": 141,
+  "das": [
+   [
+    "/QCD_PT-120to170_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer23MiniAODv4-130X_mcRun3_2023_realistic_v14-v2/MINIAODSIM",
+    44453509,
+    44731
+   ]
+  ],
+  "chosen": "260803_171749"
+ },
+ "2023 170to300": {
+  "tasks": {
+   "260728_145306": {
+    "files": 789,
+    "nev": 65319531,
+    "nlumis": 67284,
+    "dup_within": 0
+   },
+   "260803_171826": {
+    "files": 308,
+    "nev": 65755777,
+    "nlumis": 67734,
+    "dup_within": 0
+   }
+  },
+  "union_lumis": 67734,
+  "overlap": 67284,
+  "only1": 0,
+  "only2": 450,
+  "das": [
+   [
+    "/QCD_PT-170to300_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer23MiniAODv4-130X_mcRun3_2023_realistic_v14-v2/MINIAODSIM",
+    65755777,
+    67734
+   ]
+  ],
+  "chosen": "260803_171826"
+ },
+ "2023 300to470": {
+  "tasks": {
+   "260921_135130": {
+    "files": 260,
+    "nev": 62954149,
+    "nlumis": 62816,
+    "dup_within": 0
+   }
+  },
+  "union_lumis": 62816,
+  "das": [
+   [
+    "/QCD_PT-300to470_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer23MiniAODv4-130X_mcRun3_2023_realistic_v14-v2/MINIAODSIM",
+    62954149,
+    62816
+   ]
+  ],
+  "chosen": "260921_135130"
+ },
+ "2023 470to600": {
+  "tasks": {
+   "260728_145418": {
+    "files": 773,
+    "nev": 44126778,
+    "nlumis": 42865,
+    "dup_within": 0
+   },
+   "260803_171939": {
+    "files": 239,
+    "nev": 46186549,
+    "nlumis": 44865,
+    "dup_within": 0
+   }
+  },
+  "union_lumis": 44865,
+  "overlap": 42865,
+  "only1": 0,
+  "only2": 2000,
+  "das": [
+   [
+    "/QCD_PT-470to600_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer23MiniAODv4-130X_mcRun3_2023_realistic_v14-v2/MINIAODSIM",
+    46186549,
+    44865
+   ]
+  ],
+  "chosen": "260803_171939"
+ },
+ "2023 600to800": {
+  "tasks": {
+   "260921_135206": {
+    "files": 233,
+    "nev": 46267511,
+    "nlumis": 44783,
+    "dup_within": 0
+   }
+  },
+  "union_lumis": 44783,
+  "das": [
+   [
+    "/QCD_PT-600to800_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer23MiniAODv4-130X_mcRun3_2023_realistic_v14-v2/MINIAODSIM",
+    46267511,
+    44783
+   ]
+  ],
+  "chosen": "260921_135206"
+ },
+ "2023 800to1000": {
+  "tasks": {
+   "260728_145528": {
+    "files": 74,
+    "nev": 4361873,
+    "nlumis": 4344,
+    "dup_within": 0
+   },
+   "260803_172054": {
+    "files": 684,
+    "nev": 83892794,
+    "nlumis": 83616,
+    "dup_within": 0
+   }
+  },
+  "union_lumis": 83616,
+  "overlap": 4344,
+  "only1": 0,
+  "only2": 79272,
+  "das": [
+   [
+    "/QCD_PT-800to1000_MuEnrichedPt5_TuneCP5_13p6TeV_pythia8/Run3Summer23MiniAODv4-130X_mcRun3_2023_realistic_v14-v2/MINIAODSIM",
+    83892794,
+    83616
+   ]
+  ],
+  "chosen": "260803_172054"
+ }
+}

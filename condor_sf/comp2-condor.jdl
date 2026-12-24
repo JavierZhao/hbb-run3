@@ -1,0 +1,17 @@
+# Composition, nominal (iso) and QCD-enriched (anti-iso) muon regions, 2024 MC + 20% data
+#   condor_submit comp2-condor.jdl     # one job per line of comp2_specs/jobs.txt
+universe               = vanilla
+Executable             = shell
+should_transfer_files  = YES
+when_to_transfer_output= ON_EXIT
+transfer_input_files   = shell, composition_cr.py, scale_factor_2d.py, mc_weights.py, qcd_muenriched_xsecs.py, corrections.py, bad_files.json, data, comp2_specs/$(tag).json
+on_exit_remove         = (ExitBySignal == False) && (ExitCode == 0)
+max_retries            = 2
+transfer_output_files  = $(tag).json
+transfer_output_remaps = "$(tag).json=comp2_out/$(tag).json"
+request_memory         = 6 GB
+Output                 = comp2_logs/$(tag).out
+Error                  = comp2_logs/$(tag).err
+Log                    = comp2_logs/$(tag).log
+Arguments              = coffeateam/coffea-dask-almalinux8:2025.10.2-py3.10 python3 composition_cr.py --year 2024 --spec $(tag).json --out $(tag).json
+queue tag from comp2_specs/jobs.txt

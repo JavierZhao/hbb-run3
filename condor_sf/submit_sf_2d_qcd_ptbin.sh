@@ -20,6 +20,16 @@
 #   bash submit_sf_2d_qcd_ptbin.sh 2024 all                # = fail,pass_bb,pass_cc
 #   bash submit_sf_2d_qcd_ptbin.sh 2024 fail               # one region
 #   bash submit_sf_2d_qcd_ptbin.sh 2024 fail PT_300to470   # one region, one bin
+#   bash submit_sf_2d_qcd_ptbin.sh 2024 all PT_300to470,PT_1000   # several bins
+#
+# Env vars:
+#   PROCESS_ONLY=mc   Submit MC-only sub-jobs (adds --process-only mc). The data
+#                     side is identical across pT bins, so when a usable data
+#                     coffea already exists at
+#                     sf_2d_<YEAR>/output/sf_2d_<YEAR>_Inclusive_<region>_qcd_muenriched_data.coffea
+#                     this avoids re-processing the whole Muon dataset once per
+#                     bin (~12x the work). Merge afterwards with
+#                     `merge_sf_2d_qcd_ptbin.py --mc-only`.
 #
 set -euo pipefail
 
@@ -33,6 +43,7 @@ fi
 YEAR="$1"
 REGIONS_ARG="${2:-all}"
 BIN_FILTER="${3:-}"
+PROCESS_ONLY="${PROCESS_ONLY:-}"
 
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" &>/dev/null && pwd)"
 JSON="${SCRIPT_DIR}/infiles/${YEAR}/${YEAR}_QCD_MuEnriched.json"
@@ -50,9 +61,15 @@ fi
 # Resolve pT-bin keys from the JSON (one key per bin).
 mapfile -t ALL_BINS < <(python3 -c "import json,sys; d=json.load(open(sys.argv[1])); print('\n'.join(d.keys()))" "$JSON")
 if [[ -n "$BIN_FILTER" ]]; then
+  # Comma-separated list; each entry matches the bin label exactly (the part
+  # after the QCD_MuEnriched_ prefix), so PT_1000 does not also select
+  # PT_800to1000.
+  IFS=',' read -ra WANTED <<< "$BIN_FILTER"
   FILTERED=()
   for b in "${ALL_BINS[@]}"; do
-    [[ "$b" == *"$BIN_FILTER"* ]] && FILTERED+=("$b")
+    for w in "${WANTED[@]}"; do
+      [[ "${b#QCD_MuEnriched_}" == "$w" ]] && { FILTERED+=("$b"); break; }
+    done
   done
   BINS=("${FILTERED[@]}")
 else
@@ -63,7 +80,7 @@ if [[ ${#BINS[@]} -eq 0 ]]; then
   echo "ERROR: no pT bins matched filter '$BIN_FILTER'"; exit 2
 fi
 
-echo "[plan] year=$YEAR  regions=${REGIONS[*]}  bins=${#BINS[@]}"
+echo "[plan] year=$YEAR  regions=${REGIONS[*]}  bins=${#BINS[@]}${PROCESS_ONLY:+  process-only=$PROCESS_ONLY}"
 for b in "${BINS[@]}"; do echo "       $b"; done
 
 cd "$SCRIPT_DIR"
@@ -75,12 +92,14 @@ for REG in "${REGIONS[@]}"; do
     # suffix: replace QCD_MuEnriched_ prefix with leading _ so paths read sf_2d_2024_..._qcd_muenriched_PT_300to470_*
     SUFFIX="_${KEY#QCD_MuEnriched_}"
     REGEX="^${KEY}$"
-    echo "[submit] YEAR=$YEAR  TXBB_REGION=$REG  --mc-keys-filter='$REGEX'  --mc-output-suffix='$SUFFIX'"
+    FLAGS="--mc-keys-filter $REGEX --mc-output-suffix $SUFFIX"
+    [[ -n "$PROCESS_ONLY" ]] && FLAGS="$FLAGS --process-only $PROCESS_ONLY"
+    echo "[submit] YEAR=$YEAR  TXBB_REGION=$REG  $FLAGS"
     CL=$(condor_submit sf_2d-condor.jdl \
         YEAR="$YEAR" \
         MC_SAMPLE="qcd_muenriched" \
         TXBB_REGION="$REG" \
-        EXTRA_FLAGS="--mc-keys-filter $REGEX --mc-output-suffix $SUFFIX" \
+        EXTRA_FLAGS="$FLAGS" \
         2>&1 | tee /dev/stderr | awk '/submitted to cluster/ {gsub(/\./, ""); print $NF}')
     SUBMITTED+=("$YEAR/$REG/$KEY: $CL")
   done

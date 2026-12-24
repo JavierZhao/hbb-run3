@@ -1,0 +1,19 @@
+# Composition of the iso / anti-iso muon SF regions in tagger AND TXbb categories,
+# all 5 years (composition_txbb.py; specs = comp3 for 2022-23, comp2 for 2024)
+#   condor_submit comp4-condor.jdl     # one job per line of comp4_specs/jobs.txt
+universe               = vanilla
+Executable             = shell
+should_transfer_files  = YES
+when_to_transfer_output= ON_EXIT
+transfer_input_files   = shell, composition_cr.py, composition_txbb.py, scale_factor_2d.py, mc_weights.py, qcd_muenriched_xsecs.py, corrections.py, bad_files.json, data, comp4_specs/$(year)/$(tag).json
+x509userproxy          = /uscms/home/zzhao2/x509up_u25132
+on_exit_remove         = (ExitBySignal == False) && (ExitCode == 0)
+max_retries            = 2
+transfer_output_files  = $(tag).json
+transfer_output_remaps = "$(tag).json=comp4_out/$(year)/$(tag).json"
+request_memory         = 6 GB
+Output                 = comp4_logs/$(year)/$(tag).out
+Error                  = comp4_logs/$(year)/$(tag).err
+Log                    = comp4_logs/$(year)/$(tag).log
+Arguments              = coffeateam/coffea-dask-almalinux8:2025.10.2-py3.10 python3 composition_txbb.py --year $(year) --spec $(tag).json --out $(tag).json
+queue year, tag from comp4_specs/jobs.txt

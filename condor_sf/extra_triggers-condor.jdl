@@ -11,7 +11,7 @@ universe                = vanilla
 Executable              = shell
 should_transfer_files   = YES
 when_to_transfer_output = ON_EXIT
-transfer_input_files    = shell, run_extra_triggers.sh, study_extra_triggers.py, scale_factor_2d.py, infiles
+transfer_input_files    = shell, run_extra_triggers.sh, study_extra_triggers.py, scale_factor_2d.py, mc_weights.py, qcd_muenriched_xsecs.py, bad_files.json, infiles, data
 stream_output           = True
 stream_error            = True
 on_exit_remove          = (ExitBySignal == False) && (ExitCode == 0)

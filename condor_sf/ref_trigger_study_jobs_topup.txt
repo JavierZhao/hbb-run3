@@ -1,0 +1,10 @@
+2024, data, Muon1_Run2024H+Muon0_Run2024I_v2+Muon1_Run2024I_v2, 0/10, dataNew_00of10
+2024, data, Muon1_Run2024H+Muon0_Run2024I_v2+Muon1_Run2024I_v2, 1/10, dataNew_01of10
+2024, data, Muon1_Run2024H+Muon0_Run2024I_v2+Muon1_Run2024I_v2, 2/10, dataNew_02of10
+2024, data, Muon1_Run2024H+Muon0_Run2024I_v2+Muon1_Run2024I_v2, 3/10, dataNew_03of10
+2024, data, Muon1_Run2024H+Muon0_Run2024I_v2+Muon1_Run2024I_v2, 4/10, dataNew_04of10
+2024, data, Muon1_Run2024H+Muon0_Run2024I_v2+Muon1_Run2024I_v2, 5/10, dataNew_05of10
+2024, data, Muon1_Run2024H+Muon0_Run2024I_v2+Muon1_Run2024I_v2, 6/10, dataNew_06of10
+2024, data, Muon1_Run2024H+Muon0_Run2024I_v2+Muon1_Run2024I_v2, 7/10, dataNew_07of10
+2024, data, Muon1_Run2024H+Muon0_Run2024I_v2+Muon1_Run2024I_v2, 8/10, dataNew_08of10
+2024, data, Muon1_Run2024H+Muon0_Run2024I_v2+Muon1_Run2024I_v2, 9/10, dataNew_09of10

@@ -1,0 +1,16 @@
+# Probe: does the (unapplied) jet veto map explain the 2024I high-pT trigger loss?
+universe                = vanilla
+Executable              = shell
+should_transfer_files   = YES
+when_to_transfer_output = ON_EXIT
+transfer_input_files    = shell, probe_vetomap_highpt.py, scale_factor_2d.py, corrections.py, mc_weights.py, plot_style.py, infiles, data
+stream_output           = True
+stream_error            = True
+on_exit_remove          = (ExitBySignal == False) && (ExitCode == 0)
+max_retries             = 2
+request_memory          = 12 GB
+Output                  = sf_2d_$(YEAR)/vetoprobe_$(Cluster)_$(Process).out
+Error                   = sf_2d_$(YEAR)/vetoprobe_$(Cluster)_$(Process).err
+Log                     = sf_2d_$(YEAR)/vetoprobe_$(Cluster)_$(Process).log
+Arguments               = coffeateam/coffea-dask-almalinux8:2025.10.2-py3.10 python3 probe_vetomap_highpt.py --year $(YEAR) --key $(KEY) --nfiles $(NFILES:80) --pt-lo $(PTLO:800)
+Queue 1

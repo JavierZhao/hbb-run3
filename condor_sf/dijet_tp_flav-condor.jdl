@@ -1,0 +1,18 @@
+# QCD-HT MC rerun of the dijet tag-and-probe with candidate-jet flavour (nb/nc),
+# all 5 years -> dijet_tp_flav/<YEAR>; one job per line of dijet_tp_flav_jobs.txt
+universe               = vanilla
+Executable             = shell
+should_transfer_files  = YES
+when_to_transfer_output= ON_EXIT
+transfer_input_files   = shell, run_dijet_tp.sh, dijet_tp_study.py, scale_factor_2d.py, mc_weights.py, qcd_muenriched_xsecs.py, bad_files.json, corrections.py, infiles, data
+on_exit_remove         = (ExitBySignal == False) && (ExitCode == 0)
+max_retries            = 2
+transfer_output_files  = output_dj
+transfer_output_remaps = "output_dj=dijet_tp_flav/$(YEAR)"
+request_memory         = 6 GB
+request_cpus           = 1
+Output                 = dijet_tp_flav/logs/$(YEAR)_$(OUTNAME).out
+Error                  = dijet_tp_flav/logs/$(YEAR)_$(OUTNAME).err
+Log                    = dijet_tp_flav/logs/$(YEAR)_$(OUTNAME).log
+Arguments              = coffeateam/coffea-dask-almalinux8:2025.10.2-py3.10 bash run_dijet_tp.sh $(YEAR) $(SAMPLE) $(KEYS) $(SLICE) $(OUTNAME)
+queue YEAR, SAMPLE, KEYS, SLICE, OUTNAME from dijet_tp_flav_jobs.txt

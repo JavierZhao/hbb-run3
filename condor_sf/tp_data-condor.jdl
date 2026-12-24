@@ -1,0 +1,19 @@
+# Isolated-muon SF region with per-event cut variables (ttbar_purity_study.py) for the
+# ttbar-purity tightening scan; DATA rerun (2026-10-05) with the per-file completeness check.
+#   condor_submit tp-condor.jdl     # one job per line of tp_specs/jobs.txt
+universe               = vanilla
+Executable             = shell
+should_transfer_files  = YES
+when_to_transfer_output= ON_EXIT
+transfer_input_files   = shell, ttbar_purity_study.py, scale_factor_2d.py, mc_weights.py, qcd_muenriched_xsecs.py, corrections.py, bad_files.json, data, tp_specs/$(year)/$(tag).json
+x509userproxy          = /uscms/home/zzhao2/x509up_u25132
+on_exit_remove         = (ExitBySignal == False) && (ExitCode == 0)
+max_retries            = 2
+transfer_output_files  = $(tag).coffea
+transfer_output_remaps = "$(tag).coffea=tp_out/$(year)/$(tag).coffea"
+request_memory         = 6 GB
+Output                 = tp_logs/$(year)/$(tag).out
+Error                  = tp_logs/$(year)/$(tag).err
+Log                    = tp_logs/$(year)/$(tag).log
+Arguments              = coffeateam/coffea-dask-almalinux8:2025.10.2-py3.10 python3 ttbar_purity_study.py --year $(year) --spec $(tag).json --out $(tag).coffea
+queue year, tag from tp_specs/jobs_data.txt

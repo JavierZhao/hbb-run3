@@ -99,6 +99,92 @@ Tag-and-probe is designed for:
 - Trigger efficiencies that depend only on object kinematics
 - **NOT** for topology-dependent categorization
 
+## MC Denominator: Stitching the QCD MuEnriched pT Bins
+
+The MC side of the tag-and-probe uses the pT-binned `QCD_*_MuEnrichedPt5`
+samples, whose jet flavour mix is much closer to the single-muon reference data
+than `TTtoLNu2Q`. Those pT bins are **separate datasets** and must each be
+scaled by `xsec / sum-of-genWeights` before being summed — adding raw event
+counts mis-weights the MC pT spectrum and therefore the MC trigger efficiency.
+
+**Cross sections.** From XSDB, as collected and validated by the HH4b analysis
+([`src/HH4b/xsecs.py#L72-L78`](https://github.com/LPC-HH/HH4b/blob/main/src/HH4b/xsecs.py#L72-L78)).
+Per the Higgs conveners these are the same across all Run 3 campaigns despite the
+2024 dataset renaming (`QCD_PT-<bin>_MuEnrichedPt5` -> `QCD_Bin-PT-<bin>_Fil-MuEnriched`),
+so one bin-label-keyed table covers every period. They live in
+`qcd_muenriched_xsecs.py`:
+
+| pT bin | xsec [pb] |
+|---|---|
+| PT-120to170 | 22980 |
+| PT-170to300 | 7763 |
+| PT-300to470 | 699.1 |
+| PT-470to600 | 68.24 |
+| PT-600to800 | 21.37 |
+| PT-800to1000 | 3.913 |
+| PT-1000 | 1.323 |
+
+XSDB documents no 13.6 TeV cross section below PT-120to170. Those bins are
+irrelevant here — the SF probe baseline is leading-jet pT > 450 GeV and every
+sub-job below PT-170to300 returns an empty coffea — and are recorded as `None`
+so a caller that does need them fails loudly.
+
+**Sums of genWeights.** `compute_qcd_sumw.py` reads the `Runs` tree of every
+NanoAOD file in the period's infile JSON and writes
+`qcd_muenriched_sumw_<year>.json`. genWeight is identically 1.0 in these pythia8
+samples (`genEventSumw == genEventCount`), so the weight is constant within a
+bin and sumw is just the generated event count.
+
+**Where it is applied.** `merge_sf_2d_qcd_ptbin.py` attaches a per-event weight
+array (`w` beside `x`, `pass_w` beside `pass_x`) to each pT bin before
+accumulating, and records the provenance in a `__mcweights__` block on the
+merged MC output. `mc_weights.py` is the single place consumers read them back,
+so the 2D SF, the 1D projections, the efficiency-vs-score curves, the per-trigger
+and per-era CSVs and the kinematic overlays all weight consistently. Outputs
+without the weight arrays (data, legacy coffea) fall back to plain counts, and
+`--no-weights` reproduces the old behaviour exactly.
+
+No integrated luminosity is applied: the SF is a ratio of efficiencies built
+from the same MC, so any factor common to all bins cancels and only the
+*relative* bin weighting is physical. The weights are rescaled to preserve the
+total raw entry count, which keeps the CSV count columns at a familiar
+magnitude (they are now sums of weights, hence floats rather than integers).
+
+**Uncertainties.** With weights, a bin's content is `sumw`, not a count, so the
+binomial error is driven by the effective entry count
+`n_eff = (sumw)^2 / (sumw2)` behind the denominator, with the efficiency still
+taken as `sumw_pass / sumw_base`. `mc_weights.binomial_inputs()` returns the
+`(k, n)` pair that carries both, so the existing `binomial_eff_err` /
+`sf_err_from_counts` helpers are reused unchanged. Note that feeding
+`(n_eff_pass, n_eff_base)` into a binomial formula directly is **wrong** — that
+ratio is not the efficiency and collapses the error bar to zero.
+
+### Size of the effect (2024, fail region)
+
+Unweighted, the merged MC was dominated by the PT-1000 bin simply because it has
+the most surviving events; weighting flips the composition toward PT-300to470
+and PT-470to600:
+
+| pT bin | entries | applied weight | weighted share |
+|---|---|---|---|
+| PT-170to300 | 11 | 190.1 | 5.7% |
+| PT-300to470 | 598 | 20.28 | 33.2% |
+| PT-470to600 | 6341 | 2.195 | 38.1% |
+| PT-600to800 | 13533 | 0.5759 | 21.4% |
+| PT-1000 | 16007 | 0.03504 | 1.5% |
+
+The Combined-OR MC efficiency moves from 99.60% to 98.46% and the SF from
+0.9587 to 0.9698; single-trigger SFs move much more (PFJet500 0.383 -> 0.729,
+PFHT1050 0.465 -> 0.687) because those triggers are the most pT-dependent.
+
+**Known gap:** the `PT-800to1000` sub-job has never produced an output coffea for
+2024 in any region, so that bin is currently missing from the stitch — a hole of
+roughly 4-5% of the weighted denominator, concentrated at high jet pT. Its sumw
+is already computed; the sub-jobs need to be rerun before the numbers above are
+final. `PT-170to300` also carries 5.7% of the weighted denominator on just 11 MC
+events, which is why the weighted MC uncertainties are much larger than the
+unweighted ones.
+
 ## Output Structure
 
 ### Files Generated

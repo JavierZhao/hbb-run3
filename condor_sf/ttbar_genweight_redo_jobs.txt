@@ -1,0 +1,7 @@
+2022EE, pass_cc, 2000:2100, _mu55_mc_b20
+2024, pass_bb, 100:200, _mu55_mc_b01
+2024, pass_bb, 400:500, _mu55_mc_b04
+2024, pass_cc, 400:500, _mu55_mc_b04
+2024, pass_cc, 700:800, _mu55_mc_b07
+2024, fail, 100:200, _mu55_mc_b01
+2024, fail, 700:800, _mu55_mc_b07

@@ -16,13 +16,15 @@ while [[ $# -gt 0 ]]; do
     --sample)         SAMPLE="$2"; shift 2 ;;
     --out-base)       OUT_BASE="$2"; shift 2 ;;
     --quick-files)    EXTRA_ARGS+=("--quick-files" "$2"); shift 2 ;;
+    --baseline-pt-min) EXTRA_ARGS+=("--baseline-pt-min" "$2"); shift 2 ;;
+    --infiles-dir)    EXTRA_ARGS+=("--infiles-dir" "$2"); shift 2 ;;
     --probe-pt-min)   EXTRA_ARGS+=("--probe-pt-min" "$2"); shift 2 ;;
     --probe-ht-min)   EXTRA_ARGS+=("--probe-ht-min" "$2"); shift 2 ;;
     --candidates)     EXTRA_ARGS+=("--candidates" "$2"); shift 2 ;;
     --chunksize)      EXTRA_ARGS+=("--chunksize" "$2"); shift 2 ;;
     --workers)        EXTRA_ARGS+=("--workers" "$2"); shift 2 ;;
     -h|--help)
-      echo "Usage: $0 [-y YEAR] [--sample ggF|VBF|both] [--out-base DIR] [--quick-files N]"
+      echo "Usage: $0 [-y YEAR] [--sample ggF|VBF|VH|both|all3] [--out-base DIR] [--quick-files N]"
       exit 0 ;;
     *) echo "Unknown arg: $1"; exit 2 ;;
   esac

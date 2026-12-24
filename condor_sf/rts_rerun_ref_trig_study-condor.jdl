@@ -1,0 +1,19 @@
+# 2026-10-05 complete rerun (ref_trigger_study.py per-file entry check) of ref_trig_study/
+# from ref_trigger_study_jobs_all.txt; outputs overwrite the old records file by file.
+universe               = vanilla
+Executable             = shell
+should_transfer_files  = YES
+when_to_transfer_output= ON_EXIT
+transfer_input_files   = shell, run_ref_trigger_study.sh, ref_trigger_study.py, scale_factor_2d.py, mc_weights.py, qcd_muenriched_xsecs.py, bad_files.json, corrections.py, infiles, data
+x509userproxy          = /uscms/home/zzhao2/x509up_u25132
+on_exit_remove         = (ExitBySignal == False) && (ExitCode == 0)
+max_retries            = 3
+transfer_output_files  = output_rts
+transfer_output_remaps = "output_rts=ref_trig_study/$(YEAR)"
+request_memory         = 8 GB
+request_cpus           = 1
+Output                 = rts_rerun_logs/ref_trig_study/$(YEAR)_$(OUTNAME).out
+Error                  = rts_rerun_logs/ref_trig_study/$(YEAR)_$(OUTNAME).err
+Log                    = rts_rerun_logs/ref_trig_study/$(YEAR)_$(OUTNAME).log
+Arguments              = coffeateam/coffea-dask-almalinux8:2025.10.2-py3.10 bash run_ref_trigger_study.sh $(YEAR) $(SAMPLE) $(KEYS) $(SLICE) $(OUTNAME) 
+queue YEAR, SAMPLE, KEYS, SLICE, OUTNAME from ref_trigger_study_jobs_all.txt
